@@ -1,0 +1,1241 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>新能源法规动态追踪</title>
+<style>
+:root{
+  --bg:#edf0f2; --panel:#ffffff; --panel2:#f3f5f7; --panel3:#e7ebee;
+  --ink:#182430; --ink2:#45545f; --muted:#75828d;
+  --line:#d6dde2; --line2:#b9c4cc;
+  --accent:#0f4c75;
+  --batt:#0b7355; --batt-bg:#e2f1ea;
+  --nzia:#1d639e; --nzia-bg:#e3edf7;
+  --iaa:#9a5a10; --iaa-bg:#f8ecd4;
+  --ok:#0b7355; --cond:#8a6100; --cond-bg:#fbf0cd;
+  --exp:#46617a; --exp-bg:#e6edf3;
+  --pend:#b3372a; --pend-bg:#fae9e6;
+  --danger:#b3372a;
+  --dock:#182430; --dock-ink:#eef2f5; --dock-mut:#93a3ae;
+  --shadow:0 16px 44px rgba(18,32,44,.20);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1418; --panel:#171e24; --panel2:#1d262d; --panel3:#242f37;
+    --ink:#e9eef1; --ink2:#b7c2ca; --muted:#85939d;
+    --line:#2b363e; --line2:#41505a;
+    --accent:#6db3e3;
+    --batt:#3ec79f; --batt-bg:#10302a;
+    --nzia:#5ea8dd; --nzia-bg:#152b3f;
+    --iaa:#e2a04a; --iaa-bg:#392a10;
+    --ok:#3ec79f; --cond:#e8c268; --cond-bg:#38300f;
+    --exp:#9db8cc; --exp-bg:#1c2a38;
+    --pend:#f08a7d; --pend-bg:#3d1d19;
+    --danger:#e0685c;
+    --dock:#05090c; --dock-ink:#eef2f5; --dock-mut:#7e8f9a;
+    --shadow:0 16px 44px rgba(0,0,0,.55);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;color:inherit}
+a{color:var(--accent)}
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+h1,h2,h3,h4{line-height:1.3}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:60;background:var(--panel);border-bottom:1px solid var(--line2)}
+.topbar-in{max-width:1280px;margin:0 auto;padding:10px 22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:16px;letter-spacing:.01em}
+.brand small{display:block;font-weight:400;font-size:10.5px;letter-spacing:.18em;color:var(--muted)}
+.topbar .sp{flex:1}
+.cutoff{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.cutoff b{color:var(--ink2)}
+.btn{border:1px solid var(--line2);background:var(--panel);border-radius:7px;padding:6px 12px;font-size:12.5px;min-height:36px;font-weight:500}
+.btn:hover{border-color:var(--ink2)}
+.btn.solid{background:var(--ink);color:var(--panel);border-color:var(--ink);font-weight:600}
+
+/* ---------- layout ---------- */
+.main{max-width:1280px;margin:0 auto;padding:26px 22px 100px}
+.view{display:none}
+.view.active{display:block;animation:vin .18s ease}
+@keyframes vin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.view.active{animation:none} html{scroll-behavior:auto}}
+.page-head{margin-bottom:18px}
+.page-head .crumb{font-size:12px;letter-spacing:.14em;color:var(--muted);margin-bottom:4px}
+.page-head h1{font-size:clamp(24px,3.4vw,32px);margin:0 0 4px;font-weight:700}
+.page-head p{margin:0;color:var(--ink2);font-size:14px;max-width:80ch}
+
+/* ---------- dock (bottom-left navigation) ---------- */
+.dock{position:fixed;left:18px;bottom:18px;z-index:100;background:var(--dock);color:var(--dock-ink);border-radius:12px;padding:8px;box-shadow:var(--shadow)}
+.dock-toggle{display:flex;align-items:center;gap:9px;background:transparent;border:0;border-radius:8px;padding:8px 10px;font-size:13.5px;font-weight:600;color:var(--dock-ink);min-height:40px;white-space:nowrap}
+.dock-toggle:hover{background:rgba(255,255,255,.08)}
+.dock-toggle .cur{color:var(--dock-mut);font-weight:400}
+.dock-toggle .chev{font-size:11px;color:var(--dock-mut);transition:transform .15s}
+.dock.open .dock-toggle .chev{transform:rotate(180deg)}
+.dock-body{display:none;width:200px;border-top:1px solid rgba(255,255,255,.14);margin-top:6px;padding-top:8px}
+.dock.open .dock-body{display:block}
+.dock nav{display:flex;flex-direction:column;gap:2px}
+.dock nav button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:transparent;border:0;border-radius:8px;padding:8px 9px;font-size:13.5px;color:var(--dock-ink);min-height:40px}
+.dock nav button:hover{background:rgba(255,255,255,.08)}
+.dock nav button[aria-current="true"]{background:rgba(255,255,255,.14);font-weight:700}
+.dock nav button .dot{width:9px;height:9px;border-radius:99px;flex:none;background:var(--dock-mut)}
+.dock nav button .dot.b{background:var(--batt)} .dock nav button .dot.n{background:var(--nzia)} .dock nav button .dot.i{background:var(--iaa)} .dock nav button .dot.o{background:#eef2f5}
+.dock nav button small{margin-left:auto;font-size:11px;color:var(--dock-mut);font-family:ui-monospace,Consolas,monospace}
+.dock .d-sep{border-top:1px solid rgba(255,255,255,.14);margin:7px 4px}
+.dock .d-foot{font-size:11px;color:var(--dock-mut);padding:7px 8px 2px;line-height:1.5}
+
+/* ---------- generic panels ---------- */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.panel h3{font-size:15.5px;margin:0 0 3px}
+.panel .sub{font-size:12.5px;color:var(--muted);margin:0 0 12px}
+.grid-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 17px}
+.kpi .k-lab{font-size:11.5px;letter-spacing:.1em;color:var(--muted);margin-bottom:5px}
+.kpi .k-val{font-size:23px;font-weight:700;line-height:1.2;font-family:ui-monospace,Consolas,monospace}
+.kpi .k-val.red{color:var(--danger)}
+.kpi .k-note{font-size:12.5px;color:var(--ink2);margin-top:4px}
+.grid-2{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:14px}
+.grid-2e{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+
+/* homepage law coverage cards */
+.law-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+.law-card{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:10px;padding:17px 19px;display:flex;flex-direction:column}
+.law-card.BATT{border-top-color:var(--batt)} .law-card.NZIA{border-top-color:var(--nzia)} .law-card.IAA{border-top-color:var(--iaa)}
+.law-card h3{font-size:19px;margin:9px 0 1px}
+.law-card .en{font-size:11px;color:var(--muted);font-family:ui-monospace,Consolas,monospace}
+.law-card .scope{font-size:13.5px;color:var(--ink2);margin:9px 0 12px;flex:1}
+.law-card .lc-facts{border-top:1px solid var(--line);padding-top:10px;font-size:12.5px;color:var(--ink2);display:grid;gap:4px;margin-bottom:12px}
+.law-card .lc-facts b{color:var(--ink);font-family:ui-monospace,Consolas,monospace}
+.law-card .btn{align-self:flex-start}
+
+/* obligations table */
+table.oblig{width:100%;border-collapse:collapse;font-size:13.5px}
+table.oblig th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:7px 9px;border-bottom:2px solid var(--line2)}
+table.oblig td{padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
+table.oblig tr.clickable{cursor:pointer}
+table.oblig tr.clickable:hover td{background:var(--panel2)}
+table.oblig .od{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;white-space:nowrap;font-weight:700}
+table.oblig .od.cond{white-space:normal;color:var(--cond);font-family:inherit;font-size:12.5px;font-weight:600}
+
+/* tags */
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;border-radius:4px;padding:1.5px 7px;white-space:nowrap;line-height:1.55;border:1px solid transparent}
+.tag.ok{background:var(--batt-bg);color:var(--ok)}
+.tag.cond{background:var(--cond-bg);color:var(--cond)}
+.tag.exp{background:var(--exp-bg);color:var(--exp)}
+.tag.pend{background:var(--pend-bg);color:var(--pend)}
+.tag.law-batt{background:var(--batt-bg);color:var(--batt)} .tag.law-nzia{background:var(--nzia-bg);color:var(--nzia)} .tag.law-iaa{background:var(--iaa-bg);color:var(--iaa)}
+.tag.plain{background:var(--panel2);color:var(--ink2);border-color:var(--line)}
+
+/* node rows */
+.nrow{display:grid;grid-template-columns:92px 50px 1fr auto auto;gap:4px 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 6px;align-items:baseline;font-size:14px}
+.nrow:hover{background:var(--panel2)}
+.nrow .nd{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.nrow .nt{font-weight:600}
+.nrow .nt small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.nrow .days{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);white-space:nowrap}
+.nrow .days.hot{color:var(--danger);font-weight:700}
+.mrow{display:grid;grid-template-columns:88px 1fr auto;gap:4px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px dashed var(--line);padding:7px 4px;font-size:13.5px;align-items:baseline}
+.mrow:hover{background:var(--panel2)}
+.mrow .md{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--ink2)}
+.mrow .mt{font-weight:600}
+.mrow .mt small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.empty{padding:26px;text-align:center;color:var(--muted);font-size:13.5px}
+
+/* tables */
+table.cmp,table.mx,table.states{width:100%;border-collapse:collapse;font-size:13.5px}
+table.cmp th,table.mx th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:7px 9px;border-bottom:2px solid var(--line2)}
+table.cmp td,table.mx td{padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
+table.cmp tr.clickable{cursor:pointer}
+table.cmp tr.clickable:hover td{background:var(--panel2)}
+table.mx td{text-align:right;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+table.mx td:first-child{text-align:left;font-family:inherit;font-weight:600}
+table.mx th{text-align:right} table.mx th:first-child{text-align:left}
+table.mx button.cell{background:none;border:0;font:inherit;color:var(--accent);padding:2px 6px;border-radius:4px;min-height:30px;font-weight:700}
+table.mx button.cell:hover{background:var(--panel2);text-decoration:underline}
+table.mx tr.tot td{border-top:2px solid var(--line2);font-weight:700}
+table.states th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:10px 14px;border-bottom:2px solid var(--line2)}
+table.states td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
+table.states .cn{font-size:17px;font-weight:700;white-space:nowrap}
+table.states .cn small{display:block;font-family:ui-monospace,Consolas,monospace;font-size:10.5px;color:var(--muted);letter-spacing:.14em;font-weight:400}
+table.states ul{margin:0;padding-left:17px;color:var(--ink2)}
+table.states li{margin-bottom:5px}
+table.states li b{color:var(--ink)}
+
+/* year distribution */
+.yd-row{display:grid;grid-template-columns:52px 1fr 44px;gap:10px;align-items:center;margin-bottom:7px;font-size:12.5px}
+.yd-row .y{font-family:ui-monospace,Consolas,monospace;color:var(--ink2)}
+.yd-bar{display:flex;height:13px;border:1px solid var(--line);background:var(--panel2);overflow:hidden;border-radius:3px}
+.yd-bar div{height:100%}
+.yd-row .c{font-family:ui-monospace,Consolas,monospace;text-align:right;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:10px}
+.legend i{width:9px;height:9px;display:inline-block;margin-right:4px;border-radius:2px}
+
+/* status distribution */
+.dist-row{margin-bottom:13px}
+.dist-row .d-lab{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.dist-bar{display:flex;height:12px;border:1px solid var(--line2);overflow:hidden;border-radius:3px}
+.dist-bar div{height:100%}
+.dist-note{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* ---------- law boards ---------- */
+.law-head{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:10px;padding:20px 22px 0;margin-bottom:0}
+.law-head.BATT{border-top-color:var(--batt)} .law-head.NZIA{border-top-color:var(--nzia)} .law-head.IAA{border-top-color:var(--iaa)}
+.law-head .lh-top{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+.law-head .code{font-family:ui-monospace,Consolas,monospace;font-size:26px;font-weight:700}
+.law-head h1{font-size:clamp(22px,3vw,28px);margin:0}
+.law-head .en{font-size:11.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.law-head .st{margin-left:auto}
+.fact-strip{display:flex;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:14px}
+.fact-strip div{padding:9px 18px 11px 0;margin-right:18px;border-right:1px solid var(--line);padding-right:18px}
+.fact-strip div:last-child{border-right:0}
+.fact-strip dt{font-size:11px;color:var(--muted);letter-spacing:.06em}
+.fact-strip dd{margin:0;font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:600}
+.subnav{display:flex;gap:2px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:8px 10px;margin-bottom:14px}
+.subnav button{border:1px solid transparent;background:transparent;border-radius:7px;padding:7px 14px;font-size:13.5px;min-height:38px;color:var(--ink2)}
+.subnav button:hover{background:var(--panel2)}
+.subnav button[aria-pressed="true"]{background:var(--ink);color:var(--panel);font-weight:700}
+.subpanel{display:none}
+.subpanel.active{display:block}
+.warnline{border:1px solid color-mix(in srgb,var(--cond) 40%,transparent);background:var(--cond-bg);padding:11px 14px;font-size:13.5px;border-radius:8px;margin-bottom:14px}
+.warnline.prop{border-color:color-mix(in srgb,var(--iaa) 45%,transparent);background:var(--iaa-bg)}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;margin:6px 0 4px}
+.chain .ch{border:1px solid var(--line2);background:var(--panel2);padding:8px 11px;font-size:12.5px;flex:1 1 140px;border-radius:7px}
+.chain .ch b{display:block;font-size:12.5px}
+.chain .ch span{color:var(--muted);font-size:11.5px}
+.chain .ch.done{background:var(--batt-bg)}
+.chain .ch.now{background:var(--iaa-bg);border-color:color-mix(in srgb,var(--iaa) 45%,transparent)}
+.kv{font-size:13.5px;color:var(--ink2);margin:6px 0;padding-left:18px}
+.kv li{margin-bottom:6px}
+.col-h{font-size:14.5px;font-weight:700;margin:2px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.tools input[type="search"]{flex:1 1 220px;border:1px solid var(--line2);border-radius:7px;padding:8px 13px;font-size:14px;background:var(--panel);color:var(--ink);min-height:40px}
+.tools select{border:1px solid var(--line2);border-radius:7px;padding:8px 11px;font-size:13px;background:var(--panel);color:var(--ink);min-height:40px}
+.tools-meta{font-size:12.5px;color:var(--muted);margin:4px 0 10px}
+.year-block{display:grid;grid-template-columns:96px 1fr;gap:0 18px;border-top:1px solid var(--line);padding:12px 0 4px}
+.year-block .yr{font-size:30px;font-weight:700;line-height:1}
+.year-block .yr small{display:block;font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--muted);letter-spacing:.08em;margin-top:5px;font-weight:400}
+.year-block .yr.und{font-size:19px;line-height:1.3;color:var(--cond)}
+.checklist{columns:2;column-gap:36px;font-size:13.5px;margin:0;padding-left:20px}
+.checklist li{margin-bottom:9px;break-inside:avoid;color:var(--ink2)}
+.checklist li b{color:var(--ink);font-family:ui-monospace,Consolas,monospace;font-size:12.5px}
+.src-list{font-size:13px;color:var(--ink2);margin:0;padding-left:18px}
+.src-list li{margin-bottom:6px;word-break:break-all}
+footer{margin-top:36px;border-top:1px solid var(--line2);padding:14px 0 10px;color:var(--muted);font-size:12.5px}
+
+/* ---------- regulation library ---------- */
+.lib-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.lib-card{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:14px 15px;text-align:left;display:flex;flex-direction:column;gap:5px;min-height:44px}
+.lib-card:hover{border-color:var(--line2);background:var(--panel)}
+.lib-card .lc-top{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.lib-card h4{font-size:15.5px;margin:2px 0 0}
+.lib-card .num{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--muted)}
+.lib-card .ov{font-size:12.5px;color:var(--ink2);flex:1}
+.lib-card .meta{font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:7px;display:grid;gap:2px}
+.lib-card .meta b{color:var(--ink2);font-family:ui-monospace,Consolas,monospace;font-weight:600}
+
+/* ---------- dynamics feed ---------- */
+.feed{display:flex;flex-direction:column}
+.feed-item{display:grid;grid-template-columns:96px 14px 1fr;gap:0 10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.feed-item:last-child{border-bottom:0}
+.feed-item .fd{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--ink2);white-space:nowrap;padding-top:2px}
+.feed-item .fdot{width:9px;height:9px;border-radius:99px;background:var(--accent);margin-top:7px;justify-self:center}
+.feed-item .fdot.b{background:var(--batt)} .feed-item .fdot.n{background:var(--nzia)} .feed-item .fdot.i{background:var(--iaa)}
+.feed-item h4{font-size:14.5px;margin:0 0 2px}
+.feed-item p{font-size:13px;color:var(--ink2);margin:0 0 5px}
+.feed-item .fa{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;align-items:center}
+.feed-item .fa button{background:none;border:0;color:var(--accent);font-size:12px;padding:2px 0;text-decoration:underline;min-height:28px}
+
+/* ---------- focus tables ---------- */
+table.ftable{width:100%;border-collapse:collapse;font-size:13.5px}
+table.ftable th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:7px 9px;border-bottom:2px solid var(--line2)}
+table.ftable td{padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
+table.ftable td b{color:var(--ink)}
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.stat-strip .ss{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px 13px}
+.stat-strip .ss .v{font-size:20px;font-weight:700;font-family:ui-monospace,Consolas,monospace;line-height:1.25}
+.stat-strip .ss .l{font-size:12px;color:var(--muted)}
+
+@media (max-width:960px){
+  .lib-grid{grid-template-columns:1fr}
+  .stat-strip{grid-template-columns:1fr 1fr}
+  .feed-item{grid-template-columns:84px 10px 1fr;gap:0 7px}
+  table.ftable,table.ftable tbody,table.ftable tr,table.ftable td{display:block;width:100%}
+  table.ftable thead{display:none}
+  table.ftable tr{border-bottom:2px solid var(--line2);padding:6px 0}
+  table.ftable td{border:0;padding:3px 9px}
+}
+
+/* ---------- horizontal timeline (per law, coarse) ---------- */
+.timeline-panel{margin-bottom:14px;overflow:hidden}
+.timeline-panel .tl-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);margin-top:10px;border-top:1px solid var(--line);padding-top:9px}
+.timeline-panel .tl-legend i{width:10px;height:10px;border-radius:99px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.htl{position:relative;display:flex;margin:8px 0 2px}
+.htl::before{content:"";position:absolute;left:2%;right:2%;top:87px;height:2px;background:var(--line2)}
+.htl-item{flex:1 1 0;min-width:0;display:grid;grid-template-rows:76px 22px 76px;background:none;border:0;padding:0 3px;text-align:center;position:relative}
+.htl-item:hover .htl-title{text-decoration:underline}
+.htl-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.htl-slot{display:flex;flex-direction:column;gap:1px;overflow:hidden}
+.htl-slot.top{justify-content:flex-end;padding-bottom:5px}
+.htl-slot.bottom{justify-content:flex-start;padding-top:5px}
+.htl-date{font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.htl-title{font-size:11.5px;line-height:1.35;color:var(--ink);font-weight:600}
+.htl-dotwrap{display:flex;align-items:center;justify-content:center}
+.htl-dot{width:13px;height:13px;border-radius:99px;background:var(--panel);border:3px solid currentColor;flex:none;position:relative;z-index:1}
+.htl-item.past .htl-dot{background:currentColor}
+.htl-item.future .htl-dot{background:var(--panel)}
+.htl-item.prop .htl-dot{border-style:dashed;background:var(--panel)}
+.htl-item.BATT{color:var(--batt)} .htl-item.NZIA{color:var(--nzia)} .htl-item.IAA{color:var(--iaa)}
+.htl-item .htl-date,.htl-item .htl-title{color:var(--ink)}
+.htl-item .htl-date{color:var(--ink2)}
+@media (max-width:960px){
+  .htl{flex-direction:column;margin:4px 0 0}
+  .htl::before{left:6px;right:auto;top:8px;bottom:8px;width:2px;height:auto}
+  .htl-item{grid-template-rows:none;grid-template-columns:14px 1fr;display:block;text-align:left;padding:7px 0 7px 0;position:relative}
+  .htl-dotwrap{position:absolute;left:0;top:11px}
+  .htl-slot{display:block;padding-left:24px !important}
+  .htl-slot:empty{display:none}
+  .htl-date{display:inline;margin-right:7px}
+  .htl-title{display:inline;font-size:12.5px}
+}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(10,16,22,.52);opacity:0;pointer-events:none;transition:opacity .2s;z-index:120}
+.overlay.open{opacity:1;pointer-events:auto}
+.modal{position:fixed;inset:0;z-index:130;display:none;align-items:flex-start;justify-content:center;padding:5vh 14px 14px;overflow-y:auto}
+.modal.open{display:flex}
+.modal-card{background:var(--panel);border:1px solid var(--line2);border-radius:12px;box-shadow:var(--shadow);width:min(660px,100%);padding:26px 28px 24px;position:relative;animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.modal-card{animation:none}}
+.modal .close{position:absolute;top:12px;right:12px;width:40px;height:40px;border-radius:99px;border:1px solid var(--line2);background:var(--panel);font-size:16px}
+.modal h3{font-size:21px;margin:10px 36px 2px 0;line-height:1.4}
+.modal .ddate{font-family:ui-monospace,Consolas,monospace;font-size:20px;font-weight:700;margin-top:6px}
+.modal .dnote{color:var(--cond);font-weight:600;font-size:14px;margin-top:3px}
+.modal dl{display:grid;grid-template-columns:88px 1fr;gap:8px 14px;margin:16px 0;font-size:13.5px}
+.modal dt{color:var(--muted)} .modal dd{margin:0}
+.modal .desc{font-size:14px;color:var(--ink2);border-top:1px solid var(--line);padding-top:13px}
+.modal .src{margin-top:14px;font-size:13px}
+.modal .src a{word-break:break-all}
+.modal .nav2{display:flex;gap:8px;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.modal .nav2 button{flex:1;border:1px solid var(--line2);background:var(--panel2);border-radius:8px;padding:9px 10px;font-size:12.5px;min-height:44px;text-align:left}
+.modal .nav2 button:disabled{opacity:.4;cursor:default}
+.modal .nav2 button b{display:block;font-size:13px}
+
+@media (max-width:960px){
+  .grid-kpi{grid-template-columns:1fr 1fr}
+  .grid-2,.grid-2e{grid-template-columns:1fr}
+  .checklist{columns:1}
+  .year-block{grid-template-columns:1fr;gap:4px}
+  .year-block .yr{font-size:24px}
+  .nrow{grid-template-columns:84px 1fr;grid-template-rows:auto auto}
+  .nrow .ar2{grid-column:2;text-align:left}
+  table.states,table.states tbody,table.states tr,table.states td{display:block;width:100%}
+  table.states thead{display:none}
+  table.states tr{border-bottom:2px solid var(--line2);padding:8px 0}
+  table.states td{border:0;padding:6px 14px}
+  .dock{left:10px;bottom:10px}
+  .dock.open{right:10px}
+  .dock-body{width:auto}
+  .law-cards{grid-template-columns:1fr}
+  table.oblig,table.oblig tbody,table.oblig tr,table.oblig td{display:block;width:100%}
+  table.oblig thead{display:none}
+  table.oblig tr{border-bottom:2px solid var(--line2);padding:6px 0}
+  table.oblig td{border:0;padding:3px 9px}
+  .main{padding-bottom:96px}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">新能源法规动态追踪<small>EU ENERGY LAW · DEADLINE DESK</small></div>
+    <div class="sp"></div>
+    <span class="cutoff">数据基准 <b>2026-11-30</b></span>
+    <button class="btn" id="btnCsv" type="button">导出 CSV</button>
+    <button class="btn" id="btnJson" type="button">导出 JSON</button>
+    <button class="btn solid" id="btnHtml" type="button">下载单文件版</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ============ OVERVIEW ============ -->
+  <section class="view active" id="view-overview">
+    <div class="page-head">
+      <div class="crumb">工作台首页 · HOME</div>
+      <h1>新能源法规动态追踪</h1>
+      <p>追踪欧盟能源领域三部限制性立法的动态与关键日期：何时生效、何时开始适用、每一项具体义务何时落到企业头上、二级立法走到哪一步、成员国执行到什么程度。供法务做合规排期、风险提示与汇报取数；点开任意节点可看条款依据、核查状态与官方来源。单部法规的节点明细与专项内容在各自看板内查看，本页只做跨法汇总。</p>
+    </div>
+    <div class="grid-kpi" id="kpiRow"></div>
+    <div class="law-cards" id="lawCards"></div>
+    <div class="panel" style="margin-bottom:14px">
+      <h3>接下来到期 · 跨法合并</h3>
+      <p class="sub">三法全部有固定日期的未来节点，按日期升序合并排列；条件性节点无固定日期，不进入本队列，见各法规看板的「待触发」清单。</p>
+      <div id="queueHost"></div>
+    </div>
+    <div class="panel" id="libSection" style="margin-bottom:14px">
+      <h3>法规检索库</h3>
+      <p class="sub">不止三部母法：库内同时收录三法的二级立法（授权条例、实施条例、实施决定）、委员会指南与协调标准、尚未通过的二级立法草案（决定 BATT 条件性日期何时触发），以及六个成员国的落实法律与执行安排。按名称、文号、CELEX 或关键词检索，用「层级」区分母法 / 二级立法 / 指南与标准 / 成员国落实 / 关联法规。点开任意一条可看概览、发布时间、公布出处、生效日与来源链接；OJ 期号或 CELEX 尚未复核的条目明确标注待核查（U-5 / U-8），不填推测值。</p>
+      <div class="tools">
+        <input type="search" id="libQ" placeholder="搜索名称 / 文号 / 条款，如：2025/606 / Art.11 豁免 / BattDG / 加速谷" aria-label="检索法规库" />
+        <select id="libLevel" aria-label="按层级筛选"><option value="all">全部层级</option><option>母法</option><option>二级立法</option><option>指南与标准</option><option>成员国落实</option><option>关联法规</option></select>
+        <select id="libScope" aria-label="按领域筛选"><option value="all">全部领域</option><option>核心三法</option><option>电池与原材料</option><option>工业与制造</option><option>碳市场与贸易</option><option>能源市场与基础设施</option><option>产品与循环</option><option>成员国落实</option></select>
+        <select id="libKind" aria-label="按文书类型筛选"><option value="all">全部类型</option><option>条例</option><option>指令</option><option>提案</option><option>修订条例</option><option>授权条例</option><option>实施条例</option><option>实施决定</option><option>指南与通知</option><option>草案（未通过）</option><option>成员国法律</option><option>成员国执行安排</option></select>
+      </div>
+      <div class="tools-meta" id="libMeta"></div>
+      <div class="lib-grid" id="libGrid"></div>
+      <div class="empty" id="libEmpty" hidden>没有符合当前检索条件的法规。</div>
+    </div>
+    <div class="panel" style="margin-bottom:14px">
+      <h3>最新动态 · 跨法</h3>
+      <p class="sub">三法最近的官方动态（二级立法通过、立法程序节点、执行评估等），按日期倒序；每部法规的完整动态流在其看板的「动态」分看板中。条目截至数据基准日 2026-11-30。</p>
+      <div class="feed" id="homeFeed"></div>
+    </div>
+    <div class="grid-2e">
+      <div class="panel">
+        <h3>成员国落地 · 摘要</h3>
+        <p class="sub">已核查 6 国。完整事实与逐国待核查项见「成员国落地」页。</p>
+        <div id="statesSummary"></div>
+        <button class="btn" type="button" data-goto="states" style="margin-top:10px">打开成员国落地页 →</button>
+      </div>
+      <div class="panel">
+        <h3>待核查 · 摘要</h3>
+        <p class="sub">共 15 项未闭环事项（U-1 – U-15），按法规分布如下。完整清单见「核查清单」页。</p>
+        <div id="pendingSummary"></div>
+        <button class="btn" type="button" data-goto="pending" style="margin-top:10px">打开核查清单页 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LAW VIEWS (generated) ============ -->
+  <section class="view" id="view-BATT"></section>
+  <section class="view" id="view-NZIA"></section>
+  <section class="view" id="view-IAA"></section>
+
+  <!-- ============ STATES ============ -->
+  <section class="view" id="view-states">
+    <div class="page-head">
+      <div class="crumb">WORKSPACE · MEMBER STATES</div>
+      <h1>成员国落地</h1>
+      <p>BATT 与 NZIA 均为条例、直接适用，成员国不做「转化」，只做执行性安排：主管机构、登记、处罚、许可、加速谷。下表只列有来源的事实，无确切来源的一律标待核查。</p>
+    </div>
+    <div class="panel" style="padding:6px 0 0;overflow:hidden">
+      <table class="states">
+        <thead><tr><th style="width:130px">国家</th><th>已核实事实</th><th style="width:32%">待核查</th></tr></thead>
+        <tbody id="stateBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ PENDING ============ -->
+  <section class="view" id="view-pending">
+    <div class="page-head">
+      <div class="crumb">WORKSPACE · VERIFICATION</div>
+      <h1>待核查清单（15 项）</h1>
+      <p>来源：2026-11-30 事实核查底稿。上线或汇报前须逐项以 EUR-Lex、OJ 或委员会官方清单闭环；未闭环前相关字段保持「待核查」，不填推测值。</p>
+    </div>
+    <div class="panel">
+      <ol class="checklist" id="checklist"></ol>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h3>主要来源</h3>
+      <ul class="src-list">
+        <li>BATT 原文（EUR-Lex）：<a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1542" target="_blank" rel="noopener">eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1542</a></li>
+        <li>NZIA 原文（EUR-Lex）：<a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1735" target="_blank" rel="noopener">eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1735</a></li>
+        <li>尽调延期修订 Regulation (EU) 2025/1561：<a href="https://eur-lex.europa.eu/eli/reg/2025/1561" target="_blank" rel="noopener">eur-lex.europa.eu/eli/reg/2025/1561</a></li>
+        <li>IAA 立法火车（欧洲议会）：<a href="https://www.europarl.europa.eu/legislative-train/theme-a-new-plan-for-europe-s-sustainable-prosperity-and-competitiveness/file-industrial-decarbonisation-accelerator-act" target="_blank" rel="noopener">europarl.europa.eu/legislative-train — Industrial Accelerator Act</a></li>
+        <li>委员会净零加速谷名单：<a href="https://single-market-economy.ec.europa.eu/industry/sustainability/net-zero-industry-act/net-zero-acceleration-valleys_en" target="_blank" rel="noopener">single-market-economy.ec.europa.eu — Net-Zero Acceleration Valleys</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>本工作台为法规动态追踪工具，数据基准日 2026-11-30，依据 EUR-Lex、欧盟委员会、欧洲议会等公开官方来源核查整理；不构成法律意见，具体合规判断以 EUR-Lex 原文与 OJ 公布文本为准。IAA 为委员会提案，截至基准日未生效、无 OJ 公布、无适用日，其全部日期均为拟议或程序排期。页面中的「阶段」分段为工作台内部的组织口径，非法律分类。</footer>
+</div>
+
+<!-- ============ DOCK · bottom-left ============ -->
+<div class="dock" id="dock" role="navigation" aria-label="工作台页面切换">
+  <button class="dock-toggle" id="dockToggle" type="button" aria-expanded="false" aria-label="展开或收起页面切换"><span aria-hidden="true">☰</span>页面切换<span class="cur" id="dockCur">总览</span><span class="chev" aria-hidden="true">▴</span></button>
+  <div class="dock-body">
+    <nav id="dockNav">
+      <button type="button" data-view="overview" aria-current="true"><span class="dot o"></span>总览<small>ALL</small></button>
+      <button type="button" data-view="BATT" aria-current="false"><span class="dot b"></span>电池条例<small>BATT</small></button>
+      <button type="button" data-view="NZIA" aria-current="false"><span class="dot n"></span>净零工业法<small>NZIA</small></button>
+      <button type="button" data-view="IAA" aria-current="false"><span class="dot i"></span>工业加速器法案<small>IAA</small></button>
+      <div class="d-sep"></div>
+      <button type="button" id="dockLib" aria-current="false"><span class="dot"></span>法规检索库<small id="dockLibCount">—</small></button>
+      <button type="button" data-view="states" aria-current="false"><span class="dot"></span>成员国落地<small>6 国</small></button>
+      <button type="button" data-view="pending" aria-current="false"><span class="dot"></span>核查清单<small>15 项</small></button>
+    </nav>
+    <div class="d-foot">基准日 2026-11-30<br>60 个节点 · 三法</div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="节点档案">
+  <div class="modal-card">
+    <button class="close" id="modalClose" type="button" aria-label="关闭">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+<div class="modal" id="libModal" role="dialog" aria-modal="true" aria-label="法规档案">
+  <div class="modal-card">
+    <button class="close" id="libModalClose" type="button" aria-label="关闭">✕</button>
+    <div id="libModalBody"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var EUR_BATT="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1542";
+var EUR_NZIA="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1735";
+var EUR_1561="https://eur-lex.europa.eu/eli/reg/2025/1561";
+var EP_IAA="https://www.europarl.europa.eu/legislative-train/theme-a-new-plan-for-europe-s-sustainable-prosperity-and-competitiveness/file-industrial-decarbonisation-accelerator-act";
+var EC_IAA="https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_26_515/IP_26_515_EN.pdf";
+var EC_VALLEY="https://single-market-economy.ec.europa.eu/industry/sustainability/net-zero-industry-act/net-zero-acceleration-valleys_en";
+
+var STATUS={ok:{t:"已确认",c:"ok"},cond:{t:"条件性 · 未触发",c:"cond"},exp:{t:"预计 / 拟议",c:"exp"},pend:{t:"待核查",c:"pend"}};
+
+/* node: id, law, title, date(ISO|null), dateNote, article, type, jur, status, phase(past|now|future|na), desc, source, sourceName */
+var NODES=[
+/* ---------- BATT ---------- */
+{id:"b01",law:"BATT",title:"官方公报公布",date:"2023-07-28",article:"OJ L 191, pp.1–117",type:"生效与公布",jur:"欧盟",status:"ok",phase:"past",desc:"Regulation (EU) 2023/1542 于 2023 年 7 月 12 日签署，7 月 28 日刊登官方公报。签署日 ≠ 公布日，CELEX 32023R1542。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b02",law:"BATT",title:"条例生效",date:"2023-08-17",article:"Art. 96(1)",type:"生效与公布",jur:"欧盟",status:"ok",phase:"past",desc:"公布后第 20 日生效。条例直接适用于全部成员国，无需转化；成员国只负责主管机构、登记与处罚等执行安排。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b03",law:"BATT",title:"便携电池收集目标 45%（目标日）",date:"2023-12-31",article:"Art. 59(3)",type:"目标",jur:"欧盟 / 成员国",status:"ok",phase:"past",desc:"沿用旧指令目标的第一档收集率。目标日已过不等于达标 —— 是否达标须以成员国报告数据核查（待核查清单 U-15）。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b04",law:"BATT",title:"一般适用开始",date:"2024-02-18",article:"Art. 96(2)",type:"开始适用",jur:"欧盟",status:"ok",phase:"past",desc:"条例一般适用日；个别条款按 Art.96(2) 分阶段延后（见 2024-08-18、2025-08-18、2027-02-18 节点）。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b05",law:"BATT",title:"物质限制适用（汞、镉）",date:"2024-02-18",article:"Art. 6, Annex I",type:"开始适用",jur:"欧盟",status:"ok",phase:"past",desc:"汞 ≤0.0005%、便携电池镉 ≤0.002% 等 Annex I 限制随一般适用日生效。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b06",law:"BATT",title:"合格评定 + 第 VI 章经济运营商义务",date:"2024-08-18",article:"Art. 17；Art. 38–46；Art. 96(2)(b)",type:"开始适用",jur:"欧盟",status:"ok",phase:"past",desc:"CE 标志、EU 符合性声明、技术文件及制造商/进口商/分销商义务开始适用。例外：Art.17(2)（碳足迹/回收含量须经公告机构）适用日为公告机构清单首次公布后 12 个月，该清单公布日待核查（U-3）。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b07",law:"BATT",title:"便携电池铅含量限制 ≤0.01%",date:"2024-08-18",article:"Annex I",type:"开始适用",jur:"欧盟",status:"ok",phase:"past",desc:"锌空气纽扣电池豁免至 2028-08-18。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b08",law:"BATT",title:"性能与耐久性文件、储能安全、BMS 健康状态数据",date:"2024-08-18",article:"Art. 10(1), 12, 14",type:"开始适用",jur:"欧盟",status:"ok",phase:"past",desc:"可充电工业电池（>2 kWh）、LMT、EV 电池须备性能与耐久性文件；固定式储能安全（Art.12）；电池管理系统须含健康状态数据（Art.14）。注意：最低性能「数值」本身是条件性日期，见 b26。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b09",law:"BATT",title:"碳足迹声明 — EV 电池",date:null,dateNote:"2025-02-18 或方法学/格式法案生效后 12 个月，以较晚者为准",article:"Art. 7(1)(a)",type:"开始适用",jur:"欧盟",status:"cond",phase:"na",desc:"条件性日期：方法学授权法案与格式实施法案截至 2026-11-30 均未在 OJ 公布，义务未触发。固定日已过 ≠ 义务开始，切勿按 2025-02-18 排合规计划。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文（Art.7）"},
+{id:"b10",law:"BATT",title:"第 VIII 章废电池管理适用 + 旧指令废止",date:"2025-08-18",article:"第 VIII 章；Art. 95, 96(2)(c)",type:"开始适用",jur:"欧盟 / 成员国",status:"ok",phase:"past",desc:"生产者登记、生产者责任延伸（EPR）、回收与处理框架开始适用；Directive 2006/66/EC 同日废止（其 Art.11 延至 2027-02-18 等过渡安排除外）。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b11",law:"BATT",title:"成员国处罚规则制定期限",date:"2025-08-18",article:"Art. 93",type:"成员国执行",jur:"成员国",status:"pend",phase:"past",desc:"成员国须在此日期前制定有效、适度、有威慑力的处罚规则。法定期限已到，各国是否按时完成须逐国核查（德国 BattDG 罚则见成员国页）。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b12",law:"BATT",title:"单独收集标志（划叉垃圾桶）强制",date:"2025-08-18",article:"Art. 13(4)",type:"开始适用",jur:"欧盟",status:"ok",phase:"past",desc:"所有电池须带单独收集标志。此为固定日，与 Art.13(1)–(3) 一般标签的条件性日期不同。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b13",law:"BATT",title:"回收效率目标（第一档）",date:"2025-12-31",article:"Annex XII Part B",type:"目标",jur:"欧盟 / 成员国",status:"ok",phase:"past",desc:"按重量：铅酸 75%、锂基 65%、镍镉 80%、其他 50%。计算与核查方法见 Delegated Regulation (EU) 2025/606。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b14",law:"BATT",title:"碳足迹声明 — 可充电工业电池 >2 kWh",date:null,dateNote:"2026-02-18 或相关法案生效后 18 个月，以较晚者为准",article:"Art. 7(1)(b)",type:"开始适用",jur:"欧盟",status:"cond",phase:"na",desc:"不含纯外部储能。条件性未触发：相关方法学/格式法案未通过。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文（Art.7）"},
+{id:"b15",law:"BATT",title:"尽职调查指南发布期限（修订后）",date:"2026-07-26",article:"Art. 48(5)，经 (EU) 2025/1561 修订",type:"二级立法",jur:"欧盟委员会",status:"pend",phase:"past",desc:"原定 2025-02-18，经 Omnibus IV 修订为 2026-07-26。期限已到，但截至基准日未见权威发布确认 —— 指南是否已发布、文号为何，待核查（U-4）。",source:EUR_1561,sourceName:"EUR-Lex · Regulation (EU) 2025/1561"},
+{id:"b16",law:"BATT",title:"一般标签（通用信息、容量、耐久性）",date:null,dateNote:"2026-08-18 或 Art.13(10) 实施法案生效后 18 个月，以较晚者为准",article:"Art. 13(1)–(3), (10)",type:"开始适用",jur:"欧盟",status:"cond",phase:"na",desc:"条件性未触发：标签规格实施法案原定 2025-08-18 前通过，截至基准日未通过。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文（Art.13）"},
+{id:"b17",law:"BATT",title:"碳足迹性能等级标签 — EV",date:null,dateNote:"2026-08-18 或等级/标签法案生效后 18 个月，以较晚者为准",article:"Art. 7(2)",type:"开始适用",jur:"欧盟",status:"cond",phase:"na",desc:"条件性未触发：性能等级授权法案与标签实施法案均未通过。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文（Art.7）"},
+{id:"b18",law:"BATT",title:"可拆卸/可替换 + QR 码 + 电池护照",date:"2027-02-18",article:"Art. 11；Art. 13(6)；Art. 77(1)",type:"开始适用",jur:"欧盟",status:"ok",phase:"future",desc:"下一个硬节点。Art.11 可拆卸/可替换（便携、LMT）；所有电池须带 QR 码；电池护照仅适用于 EV、LMT 及 >2 kWh 工业电池。护照唯一标识须上传至 ESPR 登记册（Art.77(10)）。Art.11 豁免清单已由 Delegated Regulation (EU) 2026/1770 扩至 8 类。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b19",law:"BATT",title:"供应链尽职调查义务（已延期）",date:"2027-08-18",article:"Art. 48(1)，经 (EU) 2025/1561 修订",type:"开始适用",jur:"欧盟",status:"ok",phase:"future",desc:"原定 2025-08-18，Omnibus IV「stop-the-clock」Regulation (EU) 2025/1561 将其推迟 2 年至 2027-08-18。覆盖钴、锂、镍、天然石墨，须经公告机构核查；净营业额低于 4000 万欧元的运营商原则上豁免（Art.47）。",source:EUR_1561,sourceName:"EUR-Lex · Regulation (EU) 2025/1561"},
+{id:"b20",law:"BATT",title:"便携收集 63% + 材料回收目标",date:"2027-12-31",article:"Art. 59(3)；Annex XII Part C",type:"目标",jur:"欧盟 / 成员国",status:"ok",phase:"future",desc:"便携电池收集率 63%；材料回收：钴/铜/铅/镍 90%、锂 50%。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b21",law:"BATT",title:"回收含量文件义务",date:null,dateNote:"2028-08-18 或计算方法授权法案生效后 24 个月，以较晚者为准",article:"Art. 8(1)",type:"开始适用",jur:"欧盟",status:"cond",phase:"na",desc:"适用于工业（>2 kWh，不含纯外部储能）、EV、SLI 电池所含钴/铅/锂/镍。方法学授权法案原定 2026-08-18 前通过，已逾期未通过，条件性未触发。注意：与 2031 年「最低占比」固定日区分 —— 文件义务条件性，最低占比本身为固定日。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文（Art.8）"},
+{id:"b22",law:"BATT",title:"碳足迹声明 — LMT 电池",date:null,dateNote:"2028-08-18 或相关法案生效后 18 个月，以较晚者为准",article:"Art. 7(1)(c)",type:"开始适用",jur:"欧盟",status:"cond",phase:"na",desc:"条件性未触发。后续还有 LMT 性能等级标签（2030-02-18 起算）与最高阈值（2031-08-18 起算），同样以较晚者为准。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文（Art.7）"},
+{id:"b23",law:"BATT",title:"LMT 电池收集目标 51%",date:"2028-12-31",article:"Art. 60(3)",type:"目标",jur:"欧盟 / 成员国",status:"ok",phase:"future",desc:"废 LMT 电池收集率第一档目标。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b24",law:"BATT",title:"便携收集 73% + 回收效率第二档",date:"2030-12-31",article:"Art. 59(3)；Annex XII Part B",type:"目标",jur:"欧盟 / 成员国",status:"ok",phase:"future",desc:"便携收集率升至 73%；回收效率：铅酸 80%、锂基 70%。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b25",law:"BATT",title:"委员会全面复核报告",date:"2031-06-30",article:"Art. 94(1)",type:"立法程序",jur:"欧盟委员会",status:"ok",phase:"future",desc:"委员会须就条例实施情况提交全面复核报告，可能伴随修订提案 —— 中长期修订风险的观察点。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b26",law:"BATT",title:"性能与耐久性最低值（便携 / LMT / 工业）",date:null,dateNote:"便携 2028-08-18 或授权法案后 24 个月；LMT 同日或 18 个月；工业 2027-08-18 或 18 个月，均以较晚者为准",article:"Art. 9(1)；Art. 10(2), (3), (5)",type:"开始适用",jur:"欧盟",status:"cond",phase:"na",desc:"条件性未触发：Art.9/10 最低值授权法案均未通过（工业电池草案 Ares(2026)9188325 仍在程序中）。文件义务（Art.10(1)）已于 2024-08-18 适用，但「最低值」本身尚未触发。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文（Art.9–10）"},
+{id:"b27",law:"BATT",title:"回收含量最低占比（第一档）",date:"2031-08-18",article:"Art. 8(2)",type:"开始适用",jur:"欧盟",status:"ok",phase:"future",desc:"固定日：钴 16%、铅 85%、锂 6%、镍 6%。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b28",law:"BATT",title:"LMT 收集 61% + 材料回收第二档",date:"2031-12-31",article:"Art. 60(3)；Annex XII Part C",type:"目标",jur:"欧盟 / 成员国",status:"ok",phase:"future",desc:"LMT 收集率 61%；材料回收：钴/铜/铅/镍 95%、锂 80%。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+{id:"b29",law:"BATT",title:"回收含量最低占比（第二档）",date:"2036-08-18",article:"Art. 8(3)",type:"开始适用",jur:"欧盟",status:"ok",phase:"future",desc:"固定日：钴 26%、铅 85%、锂 12%、镍 15%，并扩展至 LMT 电池。条例时间跨度的最后一个节点。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+/* BATT secondary legislation */
+{id:"b30",law:"BATT",title:"二级立法 · Delegated Regulation (EU) 2025/606",date:"2025-07-24",article:"Art. 71(4)",type:"二级立法",jur:"欧盟",status:"ok",phase:"past",desc:"回收效率与材料回收的计算/核查方法。已通过并生效（OJ 期号/页码入库前待复核，U-5）。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 二级立法追踪"},
+{id:"b31",law:"BATT",title:"二级立法 · Regulation (EU) 2025/1561（Omnibus IV）",date:"2025-07-31",article:"修订 Art. 48",type:"二级立法",jur:"欧盟",status:"ok",phase:"past",desc:"「stop-the-clock」修订：仅改两个尽调日期 —— 义务 2025-08-18 → 2027-08-18，指南期限 → 2026-07-26。2025-07-18 通过，07-30 公布 OJ，07-31 生效。",source:EUR_1561,sourceName:"EUR-Lex · Regulation (EU) 2025/1561"},
+{id:"b32",law:"BATT",title:"二级立法 · Delegated Regulation (EU) 2026/1770",date:"2026-11-11",article:"改写 Art. 11(2)",type:"二级立法",jur:"欧盟",status:"ok",phase:"past",desc:"可拆卸/可替换豁免清单由 2 类扩至 8 类（智能手表/可穿戴、充电玩具（暂至 2030-07-31）、无线食品温度探头、ATEX 设备、贴身给药装置等）。2026-07-14 通过，10-22 公布 OJ，11-11 起施行 —— 直接影响 2027-02-18 Art.11 节点的适用范围。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 二级立法追踪"},
+{id:"b33",law:"BATT",title:"二级立法 · Implementing Decision (EU) 2026/2048",date:"2026-09-16",article:"Art. 10 相关协调标准",type:"二级立法",jur:"欧盟",status:"ok",phase:"past",desc:"引用首个协调标准 EN 18060:2025（道路车辆电池性能与耐久性），产生符合性推定。2026-09-14 作出，09-16 公布 OJ。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 二级立法追踪"},
+{id:"b34",law:"BATT",title:"二级立法 · 碳足迹 / 回收含量 / 标签 / 护照访问权法案",date:null,dateNote:"均未通过，部分已逾期",article:"Art. 7, 8, 13(10), 77(9)",type:"二级立法",jur:"欧盟委员会",status:"pend",phase:"na",desc:"这是 BATT 条件性日期迟迟不能落地的根源：碳足迹方法学+格式、回收含量计算方法、标签规格、护照「合法利益」访问权四组法案截至基准日均未通过，其中多项已过法定通过期限。任一法案通过即启动对应义务的 12/18/24 个月倒计时 —— 应设为最高优先级的监测项。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文（授权条款）"},
+{id:"b35",law:"BATT",title:"Art.17(2) 公告机构核查义务适用日",date:null,dateNote:"Art.30(2) 公告机构清单首次公布后 12 个月",article:"Art. 17(2), 30(2)",type:"开始适用",jur:"欧盟",status:"pend",phase:"na",desc:"碳足迹与回收含量义务须经公告机构核查（Art.17(2)），其适用日取决于公告机构清单首次公布日 —— 该日期本核查未找到公布记录，待核查（U-3）。",source:EUR_BATT,sourceName:"EUR-Lex · BATT 原文"},
+/* ---------- NZIA ---------- */
+{id:"n01",law:"NZIA",title:"官方公报公布",date:"2024-06-28",article:"OJ L, 2024/1735",type:"生效与公布",jur:"欧盟",status:"ok",phase:"past",desc:"Regulation (EU) 2024/1735，2024 年 6 月 13 日通过，6 月 28 日刊登 OJ。CELEX 32024R1735。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文"},
+{id:"n02",law:"NZIA",title:"生效并一般适用",date:"2024-06-29",article:"Art. 49(1)–(2)",type:"生效与公布",jur:"欧盟",status:"ok",phase:"past",desc:"公布次日即生效并一般适用，为三法中启动最快的一部。例外：Art.26/28 延至 2025-12-30，Art.25 设过渡期至 2026-06-30。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文"},
+{id:"n03",law:"NZIA",title:"成员国单一联络点（SPOC）设立期限",date:"2024-12-30",article:"Art. 6(1)",type:"成员国执行",jur:"成员国",status:"ok",phase:"past",desc:"成员国须在 2024-12-30 前设立/指定单一联络点，统一对接许可程序。法定期限已到，但落实参差：法国、意大利截至 2025 年 11 月的追踪分析仍未指定 NZIA 专门联络点（见成员国页）。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文"},
+{id:"n04",law:"NZIA",title:"许可最长时限开始适用（一般 / 战略项目）",date:"2024-06-29",article:"Art. 10",type:"程序时限",jur:"成员国",status:"ok",phase:"past",desc:"一般制造项目：年产能 <1 GW 为 12 个月、≥1 GW 为 18 个月；净零战略项目：9 个月 / 12 个月；CO₂ 封存场运营许可 18 个月。扩建减半与例外延长的原文细节待复核（U-7）。另有程序性时限：完整性答复 45 日、许可时间表 2 个月内给出（Art.9）。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文"},
+{id:"n05",law:"NZIA",title:"净零战略项目认定程序运行",date:"2024-06-29",article:"Art. 13–14",type:"程序时限",jur:"成员国 / 欧盟委员会",status:"ok",phase:"past",desc:"成员国原则上应在申请后 30 日内决定（可延长 30 日）；被拒后可向委员会申请，委员会 20 个工作日内决定。战略项目享优先地位与更短许可时限。遴选指南见 Implementing Decision (EU) 2025/1100。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文"},
+{id:"n06",law:"NZIA",title:"油气生产商 CO₂ 注入达标计划提交",date:"2025-06-30",article:"Art. 23",type:"成员国执行",jur:"欧盟（44 家义务主体）",status:"ok",phase:"past",desc:"44 家油气生产商按 2020–2023 年产量份额分摊 2030 年 50 Mt/年注入能力，须于 2025-06-30 提交达标计划。委员会 2026 年进展报告评估：2025 年计划「尚未显示足够进展」；2025 年 10 月已有 15 起诉讼在欧盟普通法院挑战 Art.23 相关法案（诉讼不暂停义务）。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文（Art.23）"},
+{id:"n07",law:"NZIA",title:"非价格标准适用 — 拍卖（Art.26）与公共干预（Art.28）",date:"2025-12-30",article:"Art. 26, 28；Art. 49(4)",type:"开始适用",jur:"成员国",status:"ok",phase:"past",desc:"对新能源企业最直接的市场准入节点：成员国须对每年至少 30% 拍卖量（或至少 6 GW）适用非价格标准 —— 预选看负责任商业行为、网络/数据安全、按时交付能力；授标中可持续性与韧性各至少 5%、合计 15–30%。细则见 Implementing Regulation (EU) 2025/1176。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文"},
+{id:"n08",law:"NZIA",title:"Art.23 年度进展报告开始 + 成员国罚则期限",date:"2026-06-30",article:"Art. 23",type:"成员国执行",jur:"成员国 / 义务主体",status:"pend",phase:"past",desc:"油气生产商自 2026-06-30 起每年提交执行进展报告；成员国须在同日前建立 Art.23 处罚制度。据 NGO 年度报告，仅少数国家已着手建立框架，逐国立法情况待核查（U-9）。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文（Art.23）"},
+{id:"n09",law:"NZIA",title:"公共采购可持续与韧性要求（Art.25）一般适用",date:"2026-07-01",article:"Art. 25；Art. 49(3)",type:"开始适用",jur:"成员国",status:"ok",phase:"past",desc:"过渡期内（至 2026-06-30）Art.25(1) 仅适用于中央采购机构且合同额 ≥2500 万欧元；自 2026-07-01 起一般适用。采购中须计入可持续性与韧性贡献，韧性判断以 2025/1178 清单为基础。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文"},
+{id:"n10",law:"NZIA",title:"2030 基准：本土制造能力达年度部署需求 40%",date:"2030-12-31",article:"Art. 5(1)(a)",type:"目标",jur:"欧盟",status:"ok",phase:"future",desc:"欧盟层面的基准目标（非单个项目义务）：2030 年净零技术本土制造能力至少满足年度部署需求的 40%；另有 2040 年全球产量占比 15% 的展望（Art.5(1)(b)）。电池单项雄心约 550 GWh。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文"},
+{id:"n11",law:"NZIA",title:"CO₂ 注入能力目标 50 Mt/年",date:"2030-12-31",article:"Art. 20, 23",type:"目标",jur:"欧盟",status:"ok",phase:"future",desc:"2030 年在封存场实现至少 5000 万吨/年 CO₂ 注入能力，由 44 家油气生产商按份额分摊（最大单个主体为荷兰 NAM，约 6.35 Mt/年；波兰 Orlen 约 4.10 Mt/年）。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文"},
+{id:"n12",law:"NZIA",title:"二级立法 · 2025-05-23 一揽子四法案",date:"2025-05-23",article:"Art. 13, 26, 29 等授权",type:"二级立法",jur:"欧盟委员会",status:"ok",phase:"past",desc:"同日通过四件套：Implementing Decision (EU) 2025/1100（战略项目遴选指南）、Delegated Regulation (EU) 2025/1463（主要组件清单）、Implementing Regulation (EU) 2025/1178（最终产品及主要特定组件清单）、Implementing Regulation (EU) 2025/1176（拍卖非价格标准）。四者共同构成 Art.25/26/28 非价格与韧性标准的适用基础。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 二级立法"},
+{id:"n13",law:"NZIA",title:"二级立法 · CO₂ 授权法案与 44 家份额决定",date:"2025-05-22",article:"Art. 23 授权",type:"二级立法",jur:"欧盟委员会",status:"pend",phase:"past",desc:"授权法案 2025-05-21 通过、份额决定 05-22 通过，识别义务主体（2020–2023 产量合计达欧盟 95% 者）并逐家计算份额，豁免门槛为产量 <61 万吨油当量或 <欧盟总量 5%。OJ 公布日、生效日与 CELEX 待核查（U-8）。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文（Art.23）"},
+{id:"n14",law:"NZIA",title:"净零加速谷指定（进行中，无固定截止日）",date:null,dateNote:"指定制，无 NZIA 正文固定截止日",article:"Art. 18 前后（条号待原文复核）",type:"成员国执行",jur:"成员国",status:"ok",phase:"na",desc:"截至基准日委员会官方名单共 4 个：德国 3 个（Lausitz、NordWest Deutschland、Rheinisches Revier）+ 西班牙 Navarra 1 个。谷内项目可享集中环评与许可便利。其余成员国指定情况以官方名单为准。",source:EC_VALLEY,sourceName:"欧盟委员会 · 净零加速谷名单"},
+{id:"n15",law:"NZIA",title:"NECP 衔接（NZIA 未设独立提交日）",date:null,dateNote:"NZIA 正文无 NECP 截止日，勿单独录入",article:"—（属 Regulation (EU) 2018/1999 治理框架）",type:"立法程序",jur:"欧盟 / 成员国",status:"pend",phase:"na",desc:"核查结论：NZIA 第 5 条基准与 NECP 的 2030 部署需求挂钩，但 NZIA 正文未设独立的 NECP 提交日。NECP 节点应另查治理条例，不得为 NZIA 虚构日期（U-10）。",source:EUR_NZIA,sourceName:"EUR-Lex · NZIA 原文"},
+/* ---------- IAA (proposal) ---------- */
+{id:"a01",law:"IAA",title:"政策宣布：Clean Industrial Deal 提出 IDAA",date:"2025-02-26",article:"COM(2025) 85 final",type:"立法程序",jur:"欧盟委员会",status:"ok",phase:"past",desc:"《清洁工业协议》宣布 Industrial Decarbonisation Accelerator Act（IDAA），为 IAA 前身。此时仅为政策宣布，非立法提案。",source:EP_IAA,sourceName:"欧洲议会 · 立法火车"},
+{id:"a02",law:"IAA",title:"公开征求意见（Call for evidence）",date:"2025-04-16",article:"咨询期至 2025-07-09",type:"立法程序",jur:"欧盟委员会",status:"ok",phase:"past",desc:"委员会 2025 年工作计划原定 2025 年 Q4 提出法案，后多次推迟；征求意见于 2025 年 4 月 16 日至 7 月 9 日进行。",source:EP_IAA,sourceName:"欧洲议会 · 立法火车"},
+{id:"a03",law:"IAA",title:"更名：去掉「Decarbonisation」",date:"2025-09-01",article:"2025 年国情咨文",type:"立法程序",jur:"欧盟委员会",status:"ok",phase:"past",desc:"冯德莱恩在国情咨文中将法案更名为 Industrial Accelerator Act，覆盖范围由能源密集型产业扩大至更广泛的战略部门。日期为 2025 年 9 月（月份口径）。",source:EP_IAA,sourceName:"欧洲议会 · 立法火车"},
+{id:"a04",law:"IAA",title:"委员会正式提案",date:"2026-03-04",article:"COM(2026) 100 final；程序 2026/0068(COD)",type:"立法程序",jur:"欧盟委员会",status:"ok",phase:"past",desc:"提案为条例草案：建立加速战略部门工业产能与脱碳的框架，并拟修订 Regulation (EU) 2018/1724、(EU) 2024/1735（NZIA）、(EU) 2024/3110。注意：参考材料中出现的 COM(2025)925 final 系错误文号，不要使用。提案进入普通立法程序，自此才有可追踪的程序节点。",source:EC_IAA,sourceName:"欧盟委员会 · IAA 提案新闻稿 IP/26/515"},
+{id:"a05",law:"IAA",title:"报告员任命（联合委员会程序）",date:"2026-04-29",article:"议会程序规则 Rule 59",type:"立法程序",jur:"欧洲议会",status:"ok",phase:"past",desc:"ITRE + IMCO + INTA 三委员会联合审议。报告员：Christophe Grudler（ITRE，Renew，法国）、Pierre Jouvet（IMCO，S&D，法国）、Anna Cavazzini（INTA，Greens/EFA，德国）。",source:EP_IAA,sourceName:"欧洲议会 · 立法火车"},
+{id:"a06",law:"IAA",title:"三位报告员草案报告发布（267 项修正案）",date:"2026-09-09",article:"联合委员会草案报告",type:"立法程序",jur:"欧洲议会",status:"ok",phase:"past",desc:"草案报告整体比委员会提案更进取（如 2036 年战略部门 50%「Made in Europe」门槛等，均为拟议）。其后各党团共提出 5000 余项修正案，含 EPP 三名议员提出的整体否决修正案 —— 文本争议度高，最终形态不确定性大。",source:EP_IAA,sourceName:"欧洲议会 · 立法火车"},
+{id:"a07",law:"IAA",title:"理事会工作组审议主席国折中文本",date:"2026-09-10",article:"竞争力与增长工作组",type:"立法程序",jur:"理事会",status:"ok",phase:"past",desc:"2026 年 9 月 9–10 日审议。主要拟议改动：以基于贸易协定与产品市场准入的体系，替代宽泛的「Made in Europe」概念。截至基准日，未见理事会已达成总方针或三方会谈已开始的公开记录（U-11）。",source:EP_IAA,sourceName:"欧洲议会 · 立法火车"},
+{id:"a08",law:"IAA",title:"联合委员会表决（拟）",date:"2026-12-01",article:"ITRE / IMCO / INTA 联合表决",type:"立法程序",jur:"欧洲议会",status:"exp",phase:"future",desc:"拟议排期，在基准日（2026-11-30）之后，尚未发生。修正案数量庞大，该日期能否守住存在不确定性。",source:EP_IAA,sourceName:"欧洲议会 · 立法火车"},
+{id:"a09",law:"IAA",title:"全会表决并通过议会谈判立场（拟）",date:"2026-12-14",article:"议会全会（2026-12-14 当周，待确认）",type:"立法程序",jur:"欧洲议会",status:"exp",phase:"future",desc:"拟议排期：2026 年 12 月 14 日当周全会通过一读立场（待确认），尚未发生。通过后方可与理事会进入三方会谈。",source:EP_IAA,sourceName:"欧洲议会 · 立法火车"},
+{id:"a10",law:"IAA",title:"生效 / 适用日",date:null,dateNote:"无 —— 提案未通过，无 OJ、无生效日、无适用日",article:"草案拟议条款",type:"立法程序",jur:"欧盟",status:"exp",phase:"na",desc:"草案拟「公布次日生效」，采购原产地条款拟适用于 2029-01-01 当日或之后启动的程序 —— 均为拟议，不可录为生效日。业界普遍预计通过不早于 2027 年年中至年底。工作台对本法的正确追踪对象是立法程序，而非生效日期。",source:EP_IAA,sourceName:"欧洲议会 · 立法火车"}
+];
+
+var CHECKLIST=[
+["U-1","BATT Art.7/8/9/10/13 全部条件性日期的确切触发日 —— 取决于未通过的二级立法，目前无法计算，须保持「未触发」。"],
+["U-2","BATT 碳足迹、回收含量、标签、性能最低值、护照访问权二级立法的最新草案文号与征求意见状态（Ares 编号来自二手追踪）。"],
+["U-3","BATT Art.17(2) 公告机构清单（Art.30(2)）首次公布日 —— 该日 +12 个月才是 Art.17(2) 适用日。"],
+["U-4","BATT 尽职调查指南（应于 2026-07-26 前发布）是否已发布、文号为何。"],
+["U-5","若干 BATT 二级立法的 OJ 期号/页码与 CELEX：C/2025/214、(EU) 2025/606、(EU) 2025/2289、(EU) 2026/1770、(EU) 2026/2048、(EU) 2026/1738。"],
+["U-6","2025-12-10 环境简化一揽子提案 COM(2025)981 对 BATT 的修订内容与截至基准日的准确程序阶段。"],
+["U-7","NZIA Art.9 时限、Art.10 扩建减半与例外延长、Art.18 加速谷条号、Net-Zero Europe Platform 条号，须逐条核对原文。"],
+["U-8","NZIA Art.23 CO₂ 授权法案与 44 家决定的 OJ 日期/CELEX；2026 年 Art.25/26 指南文号；15 起普通法院诉讼案号与状态。"],
+["U-9","各国 Art.23 罚则立法（应于 2026-06-30 前建立）逐国是否已立法、文号为何。"],
+["U-10","NECP 衔接机制与更新版提交/评估日期须另查 Regulation (EU) 2018/1999，不得为 NZIA 虚构 NECP 日期。"],
+["U-11","IAA 理事会总方针是否已达成、三方会谈是否已开始（以理事会官方记录为准）。"],
+["U-12","德国 BattDG 生效日 2025-09-11 与 2025-10-07 两个说法的出入，须以 BGBl. 2025 I Nr.233 原文为准。"],
+["U-13","法国电池 éco-organisme 名称；荷/波/西/意电池生产者登记的专门入口与主管机构全称。"],
+["U-14","NZIA 各国单一联络点官方清单（机构全称、网址、层级），须以委员会官方清单逐国抓取。"],
+["U-15","BATT 便携电池 45% 收集目标（2023-12-31）是否达标，须以成员国 Art.75/76 报告数据为准。"]
+];
+
+var STATES=[
+{name:"德国",en:"GERMANY",facts:[
+"<b>电池：</b>Batterierecht-Durchführungsgesetz（<b>BattDG</b>）取代旧 BattG，<b>2025-10-07 生效</b>（2025-09-30 签署，BGBl. 2025 I Nr.233，10-06 公布；另有 2025-11-25 修正案）。",
+"<b>主管与登记：</b>主管机构为 Umweltbundesamt（UBA），登记事务委托 stiftung ear（ear-Portal），发 Batt-Reg.-Nr. DE；无德国机构的外国生产者须委托德国授权代表登记。",
+"<b>罚则（BattDG §60(3)，据追踪）：</b>登记违规最高 10 万欧元、尽职调查违规最高 50 万欧元。",
+"<b>NZIA：</b>已指定 <b>3 个净零加速谷</b> —— Lausitz、NordWest Deutschland、Rheinisches Revier（委员会官方名单）；LyondellBasell Wesseling 化工脱碳项目 2025 年 6 月获选 NZIA 战略项目。"],
+pending:["BattDG 生效日另有一来源称 2025-09-11，须以 BGBl. 原文为准（U-12）","德国 NZIA 单一联络点的具体机构名称与层级（联邦/州）待官方清单复核","Art.23 罚则立法进展待核查"]},
+{name:"法国",en:"FRANCE",facts:[
+"<b>电池：</b>生产者通过 ADEME 的 <b>SYDEREP</b> 登记，获唯一识别号 IDU（每个 EPR 品类一个），并加入 éco-organisme（电池品类）履行 EPR；IDU 须展示并接受平台核查。",
+"<b>NZIA：</b>截至 2025 年 11 月 NGO 分析与 2026 年 9 月行业反馈，法国在委员会公开清单上显示「none currently」，<b>未指定 NZIA 专门单一联络点</b>。"],
+pending:["电池 éco-organisme 具体名称未以官方来源核实，待核查（U-13）","NZIA 许可改革 / 加速谷指定情况待核查"]},
+{name:"荷兰",en:"NETHERLANDS",facts:[
+"<b>NZIA：</b>2025 年 11 月追踪分析将荷兰列为 SPOC「已运行、集中化」国家（与丹麦、波兰同组）。",
+"<b>Art.23 分摊：</b>荷兰 NAM（Nederlandse Aardolie Maatschappij）为最大单个义务主体，分摊约 <b>6.35 Mt/年</b> CO₂ 注入能力。"],
+pending:["SPOC 具体机构名称待委员会官方清单复核（U-14）","电池生产者登记的具体机构/注册名待核查"]},
+{name:"波兰",en:"POLAND",facts:[
+"<b>NZIA：</b>追踪分析将波兰列为 SPOC「已运行、集中化」国家。",
+"<b>Art.23 分摊：</b>Orlen 分摊约 <b>4.10 Mt/年</b> CO₂ 注入能力。",
+"<b>EPR 登记：</b>通用登记数据库为 <b>BDO</b>（产品、包装、废弃物），由省级元帅办公室管理，可按 NIP 查询。"],
+pending:["BDO 是否为电池 EPR 专门登记入口待核查（U-13）","NZIA 许可改革 / 加速谷指定待核查"]},
+{name:"西班牙",en:"SPAIN",facts:[
+"<b>NZIA：</b><b>Navarra 净零技术加速谷已指定</b>（委员会官方名单 4 个之一）。",
+"<b>EPR 登记：</b>通用生产者登记为 MITECO 的 Registro de Productores de Producto，注册号须显示在发票上。"],
+pending:["NZIA 单一联络点具体机构待核查（U-14）","电池 EPR 是否经该登记的电池品类办理待确认（U-13）"]},
+{name:"意大利",en:"ITALY",facts:[
+"<b>NZIA：</b>2025 年 11 月追踪分析称意大利<b>未指定 NZIA 专门 SPOC</b>（与法国、爱尔兰、罗马尼亚同组）。",
+"<b>Art.23：</b>Eni、Shell Italia 均为 44 家义务主体之一。"],
+pending:["电池生产者登记机构/注册名待核查（U-13）","NZIA 许可改革、加速谷指定情况待核查"]}
+];
+
+
+var STATUS={ok:{t:"已确认",c:"ok"},cond:{t:"条件性 · 未触发",c:"cond"},exp:{t:"预计 / 拟议",c:"exp"},pend:{t:"待核查",c:"pend"}};
+var CUTOFF="2026-11-30";
+var LAWS=["BATT","NZIA","IAA"];
+var LAWNAME={BATT:"电池条例",NZIA:"净零工业法",IAA:"工业加速器法案"};
+
+/* ================= HELPERS ================= */
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function fmtDate(iso){return iso?iso:"—"}
+function lawTag(law){return '<span class="tag law-'+law.toLowerCase()+'">'+law+'</span>'}
+function statusTag(st){var s=STATUS[st];return '<span class="tag '+s.c+'">'+s.t+'</span>'}
+function daysBetween(a,b){return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000)}
+function relToCutoff(n){
+  if(!n.date)return "无固定日期，不以基准日计";
+  var d=daysBetween(CUTOFF,n.date);
+  if(d===0)return "恰在基准日";
+  if(d>0)return "基准日后 "+d+" 天到期";
+  return "基准日前 "+(-d)+" 天（已过）";
+}
+function daysFromToday(iso){
+  var now=new Date();now.setHours(0,0,0,0);
+  return Math.round((new Date(iso+"T00:00:00")-now)/86400000);
+}
+function stageOf(n){
+  if(n.law==="IAA")return "立法程序期 · 普通立法程序（COD）审议中";
+  if(!n.date)return "条件性阶段 · 等触发法案通过后起算";
+  if(n.law==="BATT"){
+    if(n.date<"2024-02-18")return "第一段 · 公布与生效";
+    if(n.date<"2025-08-18")return "第二段 · 首轮适用（合格评定、物质与文件义务）";
+    if(n.date<"2027-02-18")return "第三段 · 废电池框架与护照临近";
+    if(n.date<="2031-12-31")return "第四段 · 护照、尽调与目标深化";
+    return "第五段 · 长期目标（2032 起）";
+  }
+  if(n.law==="NZIA"){
+    if(n.date<"2025-12-30")return "第一段 · 生效与执行框架搭建";
+    if(n.date<"2026-07-01")return "第二段 · 非价格标准落地";
+    if(n.date<="2030-12-31")return "第三段 · 全面执行与 2030 基准";
+    return "2030 基准之后";
+  }
+  return "";
+}
+function sortedDated(law){
+  return NODES.filter(function(n){return n.law===law&&n.date}).slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+}
+function neighbors(n){
+  if(!n.date)return{prev:null,next:null};
+  var arr=sortedDated(n.law);var i=arr.indexOf(n);
+  return{prev:i>0?arr[i-1]:null,next:i>=0&&i<arr.length-1?arr[i+1]:null};
+}
+function byId(id){for(var i=0;i<NODES.length;i++)if(NODES[i].id===id)return NODES[i];return null}
+function bindNodes(root){
+  $$("[data-node]",root).forEach(function(b){b.addEventListener("click",function(){openModal(b.getAttribute("data-node"))})});
+}
+function miniRows(ids){
+  var h="";
+  ids.forEach(function(id){var n=byId(id);if(!n)return;
+    h+='<button type="button" class="mrow" data-node="'+n.id+'"><span class="md">'+(n.date?fmtDate(n.date):"无固定日")+'</span><span class="mt">'+esc(n.title)+'<small>'+esc(n.article)+'</small></span>'+statusTag(n.status)+'</button>';});
+  return h||'<div class="empty">无</div>';
+}
+function nodeListRows(list,showLaw){
+  var h="";
+  list.forEach(function(n){
+    var d=n.date?daysFromToday(n.date):null;
+    var days=n.date?('<span class="days'+(d>=0&&d<=180?" hot":"")+'">'+(d>0?"还有 "+d+" 天":d===0?"今日到期":"已过 "+(-d)+" 天")+'</span>'):'<span class="days">无固定日</span>';
+    h+='<button type="button" class="nrow" data-node="'+n.id+'"><span class="nd">'+(n.date?fmtDate(n.date):"无固定日")+'</span>'
+      +(showLaw?lawTag(n.law):'<span class="tag plain">'+esc(n.type)+'</span>')
+      +'<span class="nt">'+esc(n.title)+'<small>'+esc(n.article)+" · "+esc(n.jur)+(n.dateNote?" · "+esc(n.dateNote):"")+'</small></span>'
+      +'<span class="ar2">'+statusTag(n.status)+'</span>'+days+'</button>';
+  });
+  return h;
+}
+
+/* ================= LAW CONFIG ================= */
+var LAWCFG={
+BATT:{en:"REGULATION (EU) 2023/1542 · CELEX 32023R1542",tag:'<span class="tag ok">已生效 · 分阶段适用中</span>',
+ facts:[["OJ 公布","2023-07-28"],["生效","2023-08-17"],["一般适用","2024-02-18"],["下一硬节点","2027-02-18"],["时间跨度","2023 → 2036"]],
+ warn:'<b>本法的实务要点：</b>Art.7 / 8 / 9 / 10 / 13 的日期多为条件性——固定日已过不等于义务开始。决定这些日期何时落地的，是「二级立法与触发条件」分看板中的法案进展。',
+ watch:"条件性日期密集：碳足迹、回收含量、标签义务均等二级立法触发，监测优先级最高。",
+ subs:[["overview","总看板"],["nodes","全部节点"],["obligations","具体义务生效日"],["secondary","二级立法与触发条件"],["targets","量化目标"],["focus","成员国执行与登记"],["feed","动态"]],
+ detailA:'<div class="chain"><div class="ch done"><b>(EU) 2025/606</b><span>回收计算方法 · 已生效</span></div><div class="ch done"><b>(EU) 2025/1561</b><span>尽调延期至 2027-08-18 · 已生效</span></div><div class="ch done"><b>(EU) 2026/1770</b><span>Art.11 豁免扩至 8 类 · 已施行</span></div><div class="ch done"><b>(EU) 2026/2048</b><span>协调标准 EN 18060 · 已公布</span></div><div class="ch"><b>碳足迹 / 回收含量 / 标签 / 护照访问权</b><span>四组法案未通过 · 多项已逾期</span></div></div>',
+ detailB:'<ul class="kv"><li>便携收集率：45%（2023）→ <b>63%（2027-12-31）</b> → 73%（2030-12-31）· Art.59(3)</li><li>LMT 收集率：<b>51%（2028-12-31）</b> → 61%（2031-12-31）· Art.60(3)</li><li>回收含量最低占比：2031-08-18 钴 16% / 铅 85% / 锂 6% / 镍 6%；2036-08-18 钴 26% / 锂 12% / 镍 15% · Art.8(2)–(3)</li><li>回收效率（Annex XII Part B）：2025 档铅酸 75% / 锂基 65% / 镍镉 80%；2030 档铅酸 80% / 锂基 70%</li><li>材料回收（Annex XII Part C）：2027 档钴/铜/铅/镍 90%、锂 50%；2031 档 95% / 80%</li></ul>'},
+NZIA:{en:"REGULATION (EU) 2024/1735 · CELEX 32024R1735",tag:'<span class="tag ok">已生效 · 全面适用中</span>',
+ facts:[["OJ 公布","2024-06-28"],["生效 / 适用","2024-06-29"],["非价格标准","2025-12-30"],["Art.25 一般适用","2026-07-01"],["2030 基准","本土制造 ≥ 40%"]],
+ warn:'<b>本法的实务要点：</b>日期基本都是固定日且多已落地，落差在成员国执行——SPOC 是否设立、罚则是否建立、加速谷是否指定，逐国差异见「成员国落地」页。',
+ watch:"执行落差在成员国：SPOC、Art.23 罚则与加速谷指定进度逐国不一。",
+ subs:[["overview","总看板"],["nodes","全部节点"],["obligations","义务与期限"],["permits","许可 · 采购与时限"],["execution","成员国执行要点"],["focus","成员国落实看板"],["feed","动态"]],
+ detailA:'<div class="chain"><div class="ch"><b>一般制造项目</b><span>&lt;1 GW：12 个月 · ≥1 GW：18 个月</span></div><div class="ch"><b>净零战略项目</b><span>&lt;1 GW：9 个月 · ≥1 GW：12 个月 · 认定原则上 30 日内</span></div><div class="ch"><b>CO₂ 封存场</b><span>运营许可 18 个月 · 2030 目标 50 Mt/年</span></div></div><h4 style="margin:14px 0 4px;font-size:14px">2025-05-23 一揽子四法案（均已通过）</h4><ul class="kv"><li>Implementing Decision (EU) 2025/1100 — 战略项目遴选指南</li><li>Delegated Regulation (EU) 2025/1463 — 主要组件清单</li><li>Implementing Regulation (EU) 2025/1178 — 最终产品及组件清单（韧性标准基础）</li><li>Implementing Regulation (EU) 2025/1176 — 拍卖非价格标准，配合 Art.26 自 2025-12-30 适用</li></ul>',
+ detailB:'<ul class="kv"><li><b>SPOC：</b>成员国应于 2024-12-30 前设立单一联络点；法国、意大利截至 2025 年 11 月追踪仍未指定专门联络点，荷兰、波兰、丹麦为「已运行、集中化」。</li><li><b>加速谷：</b>委员会官方名单共 4 个——德国 3 个（Lausitz、NordWest Deutschland、Rheinisches Revier）+ 西班牙 Navarra 1 个。</li><li><b>Art.23 罚则：</b>成员国应于 2026-06-30 前建立处罚制度，据 NGO 年度报告仅少数国家已着手（U-9）。</li><li>逐国事实（德国 BattDG 与 NZIA 安排、法国 SYDEREP 登记等）见左下角「成员国落地」页。</li></ul>'},
+IAA:{en:"PROPOSAL COM(2026) 100 FINAL · PROCEDURE 2026/0068(COD)",tag:'<span class="tag exp">提案 · 未生效（无 OJ、无适用日）</span>',
+ facts:[["委员会提案","2026-03-04"],["报告员任命","2026-04-29"],["草案报告","2026-09-09"],["OJ 公布","— 无 —"],["生效 / 适用","— 无 —"]],
+ warn:'<b>不是现行法：</b>本看板全部日期均为立法程序节点或草案拟议内容，会随审议而变。参考材料中的 COM(2025)925 final 系错误文号，已弃用；正确文号为 COM(2026) 100 final。业界普遍预计通过不早于 2027 年年中至年底。',
+ watch:"尚在普通立法程序：委员会表决与理事会总方针是近期两个决定性节点。",
+ subs:[["overview","总看板"],["nodes","全部程序节点"],["chain","立法程序链"],["content","提案要点与影响"],["focus","审议分歧与观察点"],["feed","动态"]],
+ detailA:'<div class="chain"><div class="ch done"><b>① 委员会提案</b><span>2026-03-04 · 已完成</span></div><div class="ch now"><b>② 议会委员会审议</b><span>ITRE/IMCO/INTA 联合 · 表决拟 2026-12-01</span></div><div class="ch"><b>③ 议会全会立场</b><span>拟 2026-12-14 当周 · 待确认</span></div><div class="ch"><b>④ 理事会立场</b><span>工作组审议中 · 总方针未达成</span></div><div class="ch"><b>⑤ 三方会谈 → 通过</b><span>未开始</span></div></div>',
+ detailB:'<ul class="kv"><li>目标：制造业占 GDP 由 14.3%（2024）提升至 20%（2035）</li><li>许可加速：单一数字许可 + 工业制造加速区（生效后 12 个月内至少指定一个，拟议）</li><li>需求侧：公共采购与支持中的「Made in EU」/ 低碳要求，采购原产地条款拟自 2029-01-01 适用</li><li>FDI 附加条件：对特定大额外国投资拟设增值条件——对中国企业的潜在影响最大，须专项评估（细节以提案原文复核）</li><li>拟修订 NZIA (EU) 2024/1735 等三部现行法规，通过后将联动 NZIA 看板</li></ul>'}
+};
+var SUB_FILTER_IDS={BATT:{secondary:["b30","b31","b32","b33","b34"],targets:null},NZIA:{permits:["n04","n05","n07","n09","n12"],execution:["n03","n06","n08","n14"]},IAA:{chain:null,content:["a04","a10"]}};
+function lawNodes(law){return NODES.filter(function(n){return n.law===law})}
+function subNodeIds(law,sub){
+  if(sub==="targets")return lawNodes(law).filter(function(n){return n.type==="目标"}).map(function(n){return n.id});
+  if(sub==="chain")return lawNodes(law).map(function(n){return n.id});
+  var m=SUB_FILTER_IDS[law]&&SUB_FILTER_IDS[law][sub];
+  if(m)return m;
+  if(sub==="secondary")return lawNodes(law).filter(function(n){return n.type==="二级立法"||n.status==="cond"||n.status==="pend"}).map(function(n){return n.id});
+  return [];
+}
+
+/* ================= HORIZONTAL TIMELINE （横向时间轴 · 粗颗粒里程碑） ================= */
+var TIMELINES={
+BATT:[
+{node:"b02",date:"2023-08-17",label:"条例生效"},
+{node:"b04",date:"2024-02-18",label:"一般适用开始"},
+{node:"b06",date:"2024-08-18",label:"合格评定 · 运营商义务"},
+{node:"b10",date:"2025-08-18",label:"废电池框架 · EPR 适用"},
+{node:"b18",date:"2027-02-18",label:"电池护照 · QR · 可拆卸"},
+{node:"b19",date:"2027-08-18",label:"供应链尽职调查"},
+{node:"b20",date:"2027-12-31",label:"收集 63% · 材料回收目标"},
+{node:"b27",date:"2031-08-18",label:"回收含量最低占比"},
+{node:"b29",date:"2036-08-18",label:"回收含量第二档"}
+],
+NZIA:[
+{node:"n02",date:"2024-06-29",label:"生效并一般适用"},
+{node:"n03",date:"2024-12-30",label:"SPOC 设立期限"},
+{node:"n12",date:"2025-05-23",label:"二级立法四法案"},
+{node:"n06",date:"2025-06-30",label:"CO₂ 达标计划提交"},
+{node:"n07",date:"2025-12-30",label:"非价格标准适用"},
+{node:"n09",date:"2026-07-01",label:"Art.25 采购一般适用"},
+{node:"n10",date:"2030-12-31",label:"2030 基准 · 制造 40%"}
+],
+IAA:[
+{node:"a01",date:"2025-02-26",label:"政策宣布（IDAA）"},
+{node:"a04",date:"2026-03-04",label:"委员会正式提案"},
+{node:"a06",date:"2026-09-09",label:"草案报告发布"},
+{node:"a07",date:"2026-09-10",label:"理事会审议折中文本"},
+{node:"a08",date:"2026-12-01",label:"联合委员会表决（拟）"},
+{node:"a09",date:"2026-12-14",label:"全会立场（拟）"},
+{node:"a10",date:"待定",label:"通过 · 生效（未定）"}
+]};
+function timelineHtml(law){
+  var items=TIMELINES[law]||[];
+  var cells=items.map(function(it,i){
+    var isProp=(law==="IAA");
+    var cls=it.date==="待定"?"prop":(it.date<CUTOFF?"past":"future");
+    if(isProp&&it.date!=="待定"&&it.date>="2026-12-01")cls="prop";
+    var card='<span class="htl-date">'+esc(it.date)+'</span><span class="htl-title">'+esc(it.label)+'</span>';
+    var top=i%2===0?card:"";
+    var bot=i%2===1?card:"";
+    return '<button type="button" class="htl-item '+law+' '+cls+'" data-node="'+it.node+'" aria-label="'+esc(it.date+" "+it.label)+'"><span class="htl-slot top">'+top+'</span><span class="htl-dotwrap"><span class="htl-dot"></span></span><span class="htl-slot bottom">'+bot+'</span></button>';
+  }).join("");
+  var note=law==="BATT"?"从生效到 2036 年回收含量第二档，只标阶段转折点；条件性义务的触发日不在轴上，见「具体义务生效日」。"
+    :law==="NZIA"?"从生效到 2030 年基准，只标程序与适用转折点；逐国执行进度见「成员国落实看板」。"
+    :"尚在立法程序中，轴上是程序里程碑而非生效日；2026 年 12 月两点为拟议排期，通过时间未定。";
+  return '<div class="panel timeline-panel"><h3>时间轴 · 主要节点</h3><p class="sub">'+note+'点任意节点打开其档案。节点按时间顺序等距排布，间距不代表实际时长。</p><div class="htl">'+cells+'</div><div class="tl-legend"><span><i style="background:var(--ink2)"></i>已过（实心点）</span><span><i style="border:2px solid var(--muted);background:transparent"></i>未来固定日（空心点）</span>'+(law==="IAA"?'<span><i style="border:2px dashed var(--muted);background:transparent"></i>拟议 / 待定（虚线点）</span>':"")+'<span>基准日 '+CUTOFF+'</span></div></div>';
+}
+
+/* ================= OBLIGATIONS （具体义务生效日，逐项自已核查节点提炼） ================= */
+var OBLIGATIONS={
+BATT:[
+{ob:"物质限制：汞 ≤0.0005%、便携电池镉 ≤0.002%",art:"Art. 6 · Annex I",date:"2024-02-18",st:"ok",who:"投放市场者",node:"b05"},
+{ob:"合格评定、CE 标志、EU 符合性声明与技术文件",art:"Art. 17",date:"2024-08-18",st:"ok",who:"制造商",node:"b06"},
+{ob:"第 VI 章经济运营商义务（制造、进口、分销各环节）",art:"Art. 38–46",date:"2024-08-18",st:"ok",who:"制造商 · 进口商 · 分销商",node:"b06"},
+{ob:"铅含量限制 ≤0.01%（锌空气纽扣电池豁免至 2028-08-18）",art:"Annex I",date:"2024-08-18",st:"ok",who:"投放市场者",node:"b07"},
+{ob:"性能与耐久性参数文件",art:"Art. 10(1)",date:"2024-08-18",st:"ok",who:"制造商（可充电工业 >2 kWh、LMT、EV 电池）",node:"b08"},
+{ob:"固定式电池储能系统安全",art:"Art. 12",date:"2024-08-18",st:"ok",who:"制造商",node:"b08"},
+{ob:"电池管理系统含健康状态与预期寿命数据",art:"Art. 14",date:"2024-08-18",st:"ok",who:"制造商",node:"b08"},
+{ob:"单独收集标志（划叉垃圾桶）",art:"Art. 13(4)",date:"2025-08-18",st:"ok",who:"投放市场者",node:"b12"},
+{ob:"生产者登记、生产者责任延伸与废电池回收处理",art:"第 VIII 章",date:"2025-08-18",st:"ok",who:"生产者",node:"b10"},
+{ob:"便携与 LMT 电池可拆卸 / 可替换",art:"Art. 11",date:"2027-02-18",st:"ok",who:"制造商",node:"b18"},
+{ob:"全部电池加贴 QR 码",art:"Art. 13(6)",date:"2027-02-18",st:"ok",who:"投放市场者",node:"b18"},
+{ob:"电池护照（EV、LMT、>2 kWh 工业电池）",art:"Art. 77",date:"2027-02-18",st:"ok",who:"投放市场者",node:"b18"},
+{ob:"供应链尽职调查：钴、锂、镍、天然石墨（经公告机构核查）",art:"Art. 48(1)",date:"2027-08-18",st:"ok",who:"经济运营商（净营业额 <4000 万欧元原则上豁免）",node:"b19"},
+{ob:"碳足迹声明 — EV 电池",art:"Art. 7(1)(a)",note:"2025-02-18 或方法学/格式法案生效后 12 个月，以较晚者为准 — 未触发",st:"cond",who:"制造商",node:"b09"},
+{ob:"碳足迹声明 — 可充电工业电池 >2 kWh",art:"Art. 7(1)(b)",note:"2026-02-18 或相关法案生效后 18 个月，以较晚者为准 — 未触发",st:"cond",who:"制造商",node:"b14"},
+{ob:"碳足迹声明 — LMT 电池",art:"Art. 7(1)(c)",note:"2028-08-18 或相关法案生效后 18 个月，以较晚者为准 — 未触发",st:"cond",who:"制造商",node:"b22"},
+{ob:"碳足迹性能等级标签 — EV 电池",art:"Art. 7(2)",note:"2026-08-18 或等级/标签法案生效后 18 个月，以较晚者为准 — 未触发",st:"cond",who:"制造商",node:"b17"},
+{ob:"一般标签：通用信息、容量、耐久性",art:"Art. 13(1)–(3)",note:"2026-08-18 或标签规格实施法案生效后 18 个月，以较晚者为准 — 未触发",st:"cond",who:"投放市场者",node:"b16"},
+{ob:"回收含量技术文件（钴 / 铅 / 锂 / 镍）",art:"Art. 8(1)",note:"2028-08-18 或计算方法授权法案生效后 24 个月，以较晚者为准 — 未触发",st:"cond",who:"制造商（工业 >2 kWh、EV、SLI 电池）",node:"b21"},
+{ob:"性能与耐久性最低值达标（便携 / LMT / 工业）",art:"Art. 9 · Art. 10(2)(3)(5)",note:"各类别自 2027 / 2028-08-18 或授权法案后 18 / 24 个月，以较晚者为准 — 未触发",st:"cond",who:"制造商",node:"b26"},
+{ob:"回收含量最低占比第一档：钴 16% / 铅 85% / 锂 6% / 镍 6%",art:"Art. 8(2)",date:"2031-08-18",st:"ok",who:"制造商",node:"b27"},
+{ob:"回收含量最低占比第二档：钴 26% / 锂 12% / 镍 15%（扩展至 LMT）",art:"Art. 8(3)",date:"2036-08-18",st:"ok",who:"制造商",node:"b29"}
+],
+NZIA:[
+{ob:"许可程序最长时限：一般项目 12 / 18 个月，战略项目 9 / 12 个月",art:"Art. 10",date:"2024-06-29",st:"ok",who:"成员国许可机关",node:"n04"},
+{ob:"净零战略项目认定：原则上申请后 30 日内决定",art:"Art. 13–14",date:"2024-06-29",st:"ok",who:"成员国 · 欧盟委员会",node:"n05"},
+{ob:"设立单一联络点（SPOC）统一对接许可程序",art:"Art. 6(1)",date:"2024-12-30",st:"ok",who:"成员国",node:"n03"},
+{ob:"提交 CO₂ 注入能力达标计划（分摊 2030 年 50 Mt/年目标）",art:"Art. 23",date:"2025-06-30",st:"ok",who:"44 家油气生产商",node:"n06"},
+{ob:"拍卖与公共干预适用非价格标准（每年 ≥30% 拍卖量或 ≥6 GW）",art:"Art. 26 · Art. 28",date:"2025-12-30",st:"ok",who:"成员国",node:"n07"},
+{ob:"Art.23 年度执行进展报告（自 2026 年起每年提交）",art:"Art. 23",date:"2026-06-30",st:"pend",who:"44 家油气生产商",node:"n08"},
+{ob:"建立 Art.23 处罚制度",art:"Art. 23",date:"2026-06-30",st:"pend",who:"成员国",node:"n08"},
+{ob:"公共采购计入可持续性与韧性贡献（一般适用）",art:"Art. 25",date:"2026-07-01",st:"ok",who:"成员国采购机构",node:"n09"}
+]};
+function obligPanelHtml(law,label){
+  var rows=OBLIGATIONS[law].map(function(o){
+    var dateCell=o.date?'<span class="od">'+o.date+'</span>':'<span class="od cond">'+esc(o.note||"")+'</span>';
+    return '<tr class="clickable" data-node="'+o.node+'"><td><b>'+esc(o.ob)+'</b></td><td style="white-space:nowrap">'+esc(o.art)+'</td><td>'+dateCell+'</td><td>'+esc(o.who)+'</td><td>'+statusTag(o.st)+'</td></tr>';
+  }).join("");
+  return '<div class="subpanel" data-panel="obligations"><div class="panel"><h3>'+esc(label)+'</h3><p class="sub">不按立法与二级立法的时间线排，只看义务本身：哪一项义务、依据哪一条、自哪一天起（或满足什么条件后）落到哪一类主体头上。固定日已过但触发法案未通过的，仍标「条件性 · 未触发」。点击任意一行打开对应节点档案。</p><table class="oblig"><thead><tr><th>义务</th><th>条款</th><th>生效日 / 触发条件</th><th>义务主体</th><th>状态</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+}
+
+/* ================= REGULATION LIBRARY （法规检索库） ================= */
+/* fields: code, name, en, num, celex, kind, scope, status(tag class+text), adopted, oj, ojRef, force, issuer, addr, overview, relevance, link, core(law key|null) */
+var LIBRARY=[
+{code:"BATT",name:"电池条例",en:"Batteries Regulation",num:"Regulation (EU) 2023/1542",celex:"32023R1542",kind:"条例",scope:"核心三法",st:["ok","已生效 · 分阶段适用"],adopted:"2023-07-12",oj:"2023-07-28",ojRef:"OJ L 191, pp.1–117",force:"2023-08-17（一般适用 2024-02-18）",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L 191（卢森堡出版办公室）",overview:"管电池全生命周期：物质限制、碳足迹声明、标签与电池护照、回收含量、供应链尽职调查、废电池回收与生产者责任，具体义务分阶段落到 2036 年。",relevance:"本工作台核心法规之一，节点与义务明细见其专属看板。",link:EUR_BATT,core:"BATT"},
+{code:"NZIA",name:"净零工业法",en:"Net-Zero Industry Act",num:"Regulation (EU) 2024/1735",celex:"32024R1735",kind:"条例",scope:"核心三法",st:["ok","已生效 · 全面适用"],adopted:"2024-06-13",oj:"2024-06-28",ojRef:"OJ L, 2024/1735",force:"2024-06-29",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L, 2024/1735（卢森堡出版办公室）",overview:"为净零技术本土制造设定 2030 年 40% 基准，统一许可最长时限、战略项目认定，并在公共采购与拍卖中引入可持续与韧性非价格标准。",relevance:"本工作台核心法规之一，成员国落实情况见其专属看板的「成员国落实看板」。",link:EUR_NZIA,core:"NZIA"},
+{code:"IAA",name:"工业加速器法案（提案）",en:"Industrial Accelerator Act — Proposal",num:"COM(2026) 100 final · 2026/0068(COD)",celex:"—（提案，无 CELEX 正式法案号）",kind:"提案",scope:"核心三法",st:["exp","提案 · 未生效"],adopted:"2026-03-04（委员会通过提案）",oj:"— 未公布（无 OJ）",ojRef:"—",force:"— 无生效日",issuer:"欧盟委员会（提案机构）",addr:"委员会提案文件 COM(2026) 100 final；议会立法火车持续追踪",overview:"拟建立加速战略部门工业产能与脱碳的框架：单一数字许可、工业制造加速区、公共采购「Made in EU」要求与大额外资附加条件，并拟修订 NZIA 等三部现行法规。",relevance:"本工作台核心追踪对象之一，追踪的是立法程序而非生效日期，见其专属看板。",link:EP_IAA,core:"IAA"},
+{code:"CRMA",name:"关键原材料法",en:"Critical Raw Materials Act",num:"Regulation (EU) 2024/1252",celex:"32024R1252",kind:"条例",scope:"电池与原材料",st:["ok","已生效"],adopted:"2024-04-11",oj:"2024-05-03",ojRef:"OJ L, 2024/1252",force:"2024-05-23",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L, 2024/1252（卢森堡出版办公室）",overview:"为锂、钴、镍、稀土等 34 种关键原材料（其中 17 种为战略原材料）设定 2030 年基准：欧盟年消费量中本土开采 10%、加工 40%、回收 25%，单一第三国供应占比不超过 65%；设战略项目认定与许可时限。",relevance:"与 BATT 的供应链尽调、回收含量义务同属一条原材料链：电池用锂、钴、镍、石墨的供应安全与项目许可直接受本法影响，尽调口径需两法对照。",link:"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1252",core:null},
+{code:"ESPR",name:"可持续产品生态设计条例",en:"Ecodesign for Sustainable Products Regulation",num:"Regulation (EU) 2024/1781",celex:"32024R1781",kind:"条例",scope:"产品与循环",st:["ok","已生效 · 框架法"],adopted:"2024-06-13",oj:"2024-06-28",ojRef:"OJ L, 2024/1781",force:"2024-07-18",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L, 2024/1781（卢森堡出版办公室）",overview:"把生态设计从能耗产品扩展到几乎全部实物商品的框架条例：授权委员会按产品组以授权法案设定耐用性、可回收含量、碳足迹等要求，并建立数字产品护照（DPP）与 ESPR 登记册。",relevance:"BATT 电池护照的唯一标识须上传至本条例的 ESPR 登记册（BATT Art.77(10)），且本条例同时修订了 BATT；后续电池类授权法案进展需与 BATT 看板联动监测。",link:"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1781",core:null},
+{code:"CBAM",name:"碳边境调节机制",en:"Carbon Border Adjustment Mechanism",num:"Regulation (EU) 2023/956",celex:"32023R0956",kind:"条例",scope:"碳市场与贸易",st:["ok","已生效 · 正式期已开始"],adopted:"2023-05-10",oj:"2023-05-16",ojRef:"OJ L 130, pp.52–104",force:"2023-05-17（过渡期 2023-10-01 起；正式期 2026-01-01 起）",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L 130（卢森堡出版办公室）",overview:"对进口水泥、钢铁、铝、化肥、电力、氢六类商品的隐含碳排放定价：过渡期只报告，2026-01-01 起进入正式期，进口商须为授权申报人并购买、清缴与 ETS 价格挂钩的 CBAM 证书；2025 年经 (EU) 2025/2083 简化（50 吨年门槛等）。",relevance:"新能源出口欧盟的直接成本项：钢铁、铝、氢等中间品进口的碳成本与 NZIA 的韧性标准、IAA 的原产地要求叠加评估。",link:"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R0956",core:null},
+{code:"ETS",name:"欧盟碳排放交易体系指令",en:"EU Emissions Trading System Directive",num:"Directive 2003/87/EC（经 (EU) 2023/959 修订）",celex:"32003L0087",kind:"指令",scope:"碳市场与贸易",st:["ok","现行 · 已多次修订"],adopted:"2003-10-13（2023 年修订 2023-05-10）",oj:"2003-10-25（OJ L 275）；2023 年修订公布 2023-05-16（OJ L 130）",ojRef:"OJ L 275, pp.32–46",force:"2003-10-25 公布后按指令条款生效，现行合并文本以 EUR-Lex 为准",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L 275 / OJ L 130（卢森堡出版办公室）",overview:"欧盟碳市场的母法：对电力、工业、航空（及 2024 年起航运）装置的排放配额交易，免费配额随 CBAM 正式期逐步退出；2023 年「Fit for 55」修订收紧总量并新设 ETS2（建筑与道路交通，2027 年起）。",relevance:"CBAM 证书价格与 ETS 拍卖价挂钩，NZIA 的 CO₂ 封存目标亦服务于 ETS 行业脱碳；三法的碳成本测算都以本指令的配额轨迹为基准。",link:"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32003L0087",core:null},
+{code:"RED III",name:"可再生能源指令（第三次修订）",en:"Renewable Energy Directive (RED III)",num:"Directive (EU) 2023/2413（修订 (EU) 2018/2001）",celex:"32023L2413",kind:"指令",scope:"能源市场与基础设施",st:["ok","已生效 · 成员国转化期已过"],adopted:"2023-10-18",oj:"2023-10-31",ojRef:"OJ L, 2023/2413",force:"2023-11-20（成员国应于 2025-05-21 前转化）",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L, 2023/2413（卢森堡出版办公室）",overview:"把 2030 年可再生能源占比目标提高到至少 42.5%（力争 45%），为可再生项目设加速区与许可时限上限，并细化交通、工业用氢等分目标。",relevance:"与 NZIA 同为需求侧与许可加速的双支柱：NZIA 管制造端许可，RED III 管项目端许可与部署目标，两法的许可时限口径需对照适用。",link:"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023L2413",core:null},
+{code:"AFIR",name:"替代燃料基础设施条例",en:"Alternative Fuels Infrastructure Regulation",num:"Regulation (EU) 2023/1804",celex:"32023R1804",kind:"条例",scope:"能源市场与基础设施",st:["ok","已生效 · 适用中"],adopted:"2023-09-13",oj:"2023-09-22",ojRef:"OJ L 234, pp.1–47",force:"2023-10-12（自 2024-04-13 起适用）",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L 234（卢森堡出版办公室）",overview:"为成员国设强制性的公共充电与加氢基础设施部署目标（TEN-T 网络沿线充电池、加氢站间距与功率要求），直接决定电动车与氢能车辆的市场基础设施条件。",relevance:"BATT 管电池本身、AFIR 管补能网络：动力电池企业的欧洲市场测算需把两法的部署节奏合并看。",link:"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32023R1804",core:null},
+{code:"EMD",name:"电力市场设计改革条例",en:"Electricity Market Design Reform",num:"Regulation (EU) 2024/1747（配套 Directive (EU) 2024/1711）",celex:"32024R1747",kind:"条例",scope:"能源市场与基础设施",st:["ok","已生效"],adopted:"2024-06-13",oj:"2024-06-26",ojRef:"OJ L, 2024/1747",force:"2024-07-16",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L, 2024/1747（卢森堡出版办公室）",overview:"改革欧盟电力市场设计：推广长期购电协议（PPA）与双向差价合约（CfD）、建立灵活性需求评估与储能支持框架、强化消费者保护，修订 (EU) 2019/942 与 (EU) 2019/943。",relevance:"储能与新能源发电的欧洲商业模式（PPA/CfD/灵活性收益）由本法塑造，与 NZIA 的制造端支持形成供需两端对照。",link:"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R1747",core:null},
+{code:"TEN-E",name:"跨欧洲能源基础设施条例",en:"Trans-European Networks for Energy Regulation",num:"Regulation (EU) 2022/869",celex:"32022R0869",kind:"条例",scope:"能源市场与基础设施",st:["ok","已生效"],adopted:"2022-05-30",oj:"2022-06-03",ojRef:"OJ L 152, pp.45–102",force:"2022-06-23",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L 152（卢森堡出版办公室）",overview:"设定跨欧洲能源网络的共同利益项目（PCI/PMI）遴选、许可加速与跨境成本分摊规则，2022 年修订后纳入海上电网、氢网络与电解槽，退出化石燃料项目类别。",relevance:"NZIA 战略项目与加速谷的选址、并网与跨境基础设施衔接以本法的 PCI 清单与许可规则为背景。",link:"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R0869",core:null},
+{code:"FGAS",name:"含氟温室气体条例",en:"Fluorinated Greenhouse Gases Regulation",num:"Regulation (EU) 2024/573",celex:"32024R0573",kind:"条例",scope:"产品与循环",st:["ok","已生效"],adopted:"2024-02-07",oj:"2024-02-20",ojRef:"OJ L, 2024/573",force:"2024-03-11",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L, 2024/573（卢森堡出版办公室）",overview:"收紧 HFC 配额削减轨迹（2050 年降至零），分阶段禁止含氟气体在电气开关设备（含 SF₆）、制冷与热泵等产品中的使用，并设出口限制。",relevance:"输配电设备企业的直接产品合规项：SF₆ 开关设备的禁限用时间表影响在欧销售的电气装备选型，与 BATT 同属「产品侧限制性立法」。",link:"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024R0573",core:null},
+{code:"GOV",name:"能源联盟与气候行动治理条例",en:"Governance Regulation",num:"Regulation (EU) 2018/1999",celex:"32018R1999",kind:"条例",scope:"工业与制造",st:["ok","已生效"],adopted:"2018-12-11",oj:"2018-12-21",ojRef:"OJ L 328, pp.1–77",force:"2018-12-24",issuer:"欧洲议会与理事会",addr:"欧盟官方公报 OJ L 328（卢森堡出版办公室）",overview:"建立国家能源与气候计划（NECP）的提交、更新与评估框架，是成员国 2030 年能源气候目标的程序母法。",relevance:"NZIA 第 5 条的 2030 部署需求基准与 NECP 挂钩，但 NZIA 正文未设独立 NECP 提交日——本工作台已核查确认不得为 NZIA 虚构该日期（U-10），NECP 节点以本条例为准。",link:"https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32018R1999",core:null},
+{code:"BATT-DD",name:"电池尽调延期修订条例（Omnibus IV）",en:"Amendment to the Batteries Regulation — Due Diligence Postponement",num:"Regulation (EU) 2025/1561",celex:"32025R1561",kind:"修订条例",scope:"电池与原材料",st:["ok","已生效"],adopted:"2025-07-18",oj:"2025-07-30",ojRef:"EUR-Lex ELI：eli/reg/2025/1561",force:"2025-07-31",issuer:"欧洲议会与理事会",addr:"欧盟官方公报（2025-07-30 公布，EUR-Lex ELI 入口）",overview:"Omnibus IV「stop-the-clock」修订，只改 BATT 两个尽调日期：供应链尽职调查义务由 2025-08-18 推迟至 2027-08-18，委员会尽调指南发布期限改为 2026-07-26。",relevance:"BATT 看板中 2027-08-18 尽调节点的直接法律依据；在检索库中单列，便于汇报时单独引用修订依据。",link:EUR_1561,core:null,level:"二级立法",parent:"BATT 电池条例"},
+/* ---------- BATT 二级立法（据核查底稿表 1-B；OJ/CELEX 未复核处标 U-5） ---------- */
+{code:"BATT-606",name:"回收效率与材料回收计算方法授权条例",en:"Delegated Regulation (EU) 2025/606 — Recycling Efficiency Calculation",num:"Delegated Regulation (EU) 2025/606",celex:"待复核（U-5）",kind:"授权条例",scope:"电池与原材料",level:"二级立法",parent:"BATT 电池条例",st:["ok","已通过 · 已生效"],adopted:"2025 年通过（确切通过日待复核）",oj:"待复核（U-5）",ojRef:"OJ 期号/页码待复核（U-5）",force:"2025-07-24（据追踪）",issuer:"欧盟委员会（授权立法）",addr:"欧盟官方公报（期号待复核）",overview:"依据 BATT Art.71(4) 制定回收效率与材料回收率的计算、核查与文件方法，是 2025-12-31 第一档回收效率目标（铅酸 75%、锂基 65%、镍镉 80%、其他 50%）可计量的前提。",relevance:"BATT 二级立法：回收商与生产者的回收绩效核算口径以本条例为准；对应 BATT 看板节点 b30。",link:EUR_BATT,core:"BATT",node:"b30"},
+{code:"BATT-2289",name:"EPR 报告格式实施条例",en:"Implementing Regulation (EU) 2025/2289 — EPR Reporting Format",num:"Implementing Regulation (EU) 2025/2289",celex:"待复核（U-5）",kind:"实施条例",scope:"电池与原材料",level:"二级立法",parent:"BATT 电池条例",st:["pend","据追踪已生效 · OJ 待复核"],adopted:"2025 年通过（据追踪）",oj:"待复核（U-5）",ojRef:"OJ 期号/页码待复核（U-5）",force:"2025-12-11（据追踪，基准日前后临界）",issuer:"欧盟委员会（实施立法）",addr:"欧盟官方公报（期号待复核）",overview:"依据 BATT Art.76(5) 统一生产者责任延伸（EPR）的报告格式，成员国与生产者据此向委员会报送投放市场与收集回收数据。",relevance:"BATT 二级立法：U-15（45% 收集目标是否达标）的数据来源即此类报告；入库前须以 EUR-Lex 复核 OJ 与生效日。",link:EUR_BATT,core:"BATT"},
+{code:"BATT-1770",name:"可拆卸豁免清单授权条例",en:"Delegated Regulation (EU) 2026/1770 — Art.11 Exemptions",num:"Delegated Regulation (EU) 2026/1770",celex:"待复核（U-5）",kind:"授权条例",scope:"电池与原材料",level:"二级立法",parent:"BATT 电池条例",st:["ok","已通过 · 已施行"],adopted:"2026-07-14",oj:"2026-10-22",ojRef:"OJ 期号/页码待复核（U-5）",force:"2026-11-11 起施行",issuer:"欧盟委员会（授权立法）",addr:"欧盟官方公报（2026-10-22 公布）",overview:"改写 BATT Art.11(2)，把便携/LMT 电池可拆卸、可替换义务的豁免由 2 类扩至 8 类：智能手表/可穿戴、充电玩具（暂至 2030-07-31）、无线食品温度探头、ATEX 设备、贴身给药装置等。",relevance:"直接收窄 2027-02-18 Art.11 硬节点的适用范围，产品线适用性须按新清单逐项复核；对应节点 b32。",link:EUR_BATT,core:"BATT",node:"b32"},
+{code:"BATT-2048",name:"首个协调标准引用实施决定（EN 18060:2025）",en:"Implementing Decision (EU) 2026/2048 — Harmonised Standard EN 18060:2025",num:"Implementing Decision (EU) 2026/2048",celex:"待复核（U-5）",kind:"实施决定",scope:"电池与原材料",level:"指南与标准",parent:"BATT 电池条例",st:["ok","已作出 · 已公布"],adopted:"2026-09-14",oj:"2026-09-16",ojRef:"OJ 期号/页码待复核（U-5）",force:"2026-09-16（公布）",issuer:"欧盟委员会",addr:"欧盟官方公报（2026-09-16 公布）",overview:"在 OJ 中引用首个 BATT 协调标准 EN 18060:2025（道路车辆电池性能与耐久性），按该标准检测即产生符合性推定，Art.10 文件义务自此有明确检测口径。",relevance:"BATT 配套标准：EV 电池性能与耐久性文件的检测与声明应优先采用本标准；对应节点 b33。",link:EUR_BATT,core:"BATT",node:"b33"},
+{code:"BATT-C214",name:"Art.11 可拆卸统一适用指南（委员会通知）",en:"Commission Notice C/2025/214 — Removability Guidance",num:"Commission Notice C/2025/214",celex:"—（委员会通知，以 C 文号引用）",kind:"指南与通知",scope:"电池与原材料",level:"指南与标准",parent:"BATT 电池条例",st:["ok","已发布"],adopted:"2025-01-10（OJ 发布）",oj:"2025-01-10",ojRef:"OJ C 系列（文号待以 EUR-Lex 复核，U-5）",force:"2025-01-10（指南，无强制力）",issuer:"欧盟委员会",addr:"欧盟官方公报 C 系列",overview:"就 BATT Art.11 可拆卸/可替换义务的统一适用发布解释性指南，澄清「最终用户可拆卸」「独立专业人员可替换」等口径，是 2027-02-18 义务落地前的官方解释依据。",relevance:"指南不改变法定义务，但执法与合格评定会参照其口径；与 (EU) 2026/1770 豁免清单配套使用。",link:EUR_BATT,core:"BATT"},
+{code:"BATT-1738",name:"报废车辆条例（修订 BATT 附件 I）",en:"End-of-Life Vehicles Regulation (EU) 2026/1738",num:"Regulation (EU) 2026/1738",celex:"待复核（U-5）",kind:"修订条例",scope:"产品与循环",level:"二级立法",parent:"BATT 电池条例",st:["ok","已通过"],adopted:"2026-07-08",oj:"待复核（U-5）",ojRef:"OJ 期号/页码待复核（U-5）",force:"自 2026-08-13 起适用",issuer:"欧洲议会与理事会",addr:"欧盟官方公报（期号待复核）",overview:"报废车辆新规替换 BATT Annex I 条目，为 M1/N1 类车辆用电池增加物质限值，与 BATT 的物质限制体系衔接。",relevance:"车用电池的物质合规须同时核对 BATT Annex I 与本条例的替换条目，避免只查母法漏掉修订。",link:EUR_BATT,core:"BATT"},
+{code:"BATT-CF-DRAFT",name:"碳足迹方法学与格式法案（草案 · 未通过）",en:"Draft Delegated / Implementing Acts — Carbon Footprint (Art.7)",num:"草案 Ares(2024)3131389 / Ares(2024)3131449",celex:"—（未通过，无 CELEX）",kind:"草案（未通过）",scope:"电池与原材料",level:"二级立法",parent:"BATT 电池条例",st:["cond","未通过 · 已逾期"],adopted:"— 未通过（EV 方法学原定 2024-02-18 前通过）",oj:"— 未公布",ojRef:"—",force:"— 未生效",issuer:"欧盟委员会（授权/实施立法程序中）",addr:"委员会 Have Your Say 草案（Ares 编号，据二手追踪，U-2）",overview:"BATT Art.7 碳足迹声明的方法学授权法案与格式实施法案。两件法案均未在 OJ 公布，是 EV 与工业电池碳足迹声明义务至今「条件性未触发」的直接原因。",relevance:"最高优先级监测项：任一法案通过即启动对应义务 12/18 个月倒计时；对应节点 b09 / b34。",link:EUR_BATT,core:"BATT",node:"b34"},
+{code:"BATT-RC-DRAFT",name:"回收含量计算方法授权法案（草案 · 未通过）",en:"Draft Delegated Act — Recycled Content Calculation (Art.8)",num:"草案 Ares(2026)7823470",celex:"—（未通过，无 CELEX）",kind:"草案（未通过）",scope:"电池与原材料",level:"二级立法",parent:"BATT 电池条例",st:["cond","未通过 · 已逾期"],adopted:"— 未通过（原定 2026-08-18 前通过）",oj:"— 未公布",ojRef:"—",force:"— 未生效",issuer:"欧盟委员会（授权立法程序中）",addr:"委员会草案（Ares 编号，据二手追踪，U-2）",overview:"BATT Art.8(1) 回收含量技术文件义务的计算方法授权法案。未通过意味着文件义务保持条件性未触发（2028-08-18 或法案生效后 24 个月，以较晚者为准）；注意 2031 年最低占比本身是固定日，不受影响。",relevance:"与碳足迹法案并列的触发监测项；对应节点 b21 / b34。",link:EUR_BATT,core:"BATT",node:"b34"},
+{code:"BATT-LBL-DRAFT",name:"标签规格实施法案（草案 · 未通过）",en:"Draft Implementing Act — Labelling Specifications (Art.13(10))",num:"BATT Art.13(10) 授权（草案文号待核查，U-2）",celex:"—（未通过，无 CELEX）",kind:"草案（未通过）",scope:"电池与原材料",level:"二级立法",parent:"BATT 电池条例",st:["cond","未通过 · 已逾期"],adopted:"— 未通过（原定 2025-08-18 前通过）",oj:"— 未公布",ojRef:"—",force:"— 未生效",issuer:"欧盟委员会（实施立法程序中）",addr:"委员会草案程序（U-2）",overview:"BATT Art.13(1)–(3) 一般标签（通用信息、容量、耐久性）的规格实施法案。未通过使一般标签义务条件性未触发；注意 Art.13(4) 划叉垃圾桶标志与 Art.13(6) QR 码是固定日，不受本草案影响。",relevance:"标签义务的触发监测项；对应节点 b16 / b34。",link:EUR_BATT,core:"BATT",node:"b34"},
+{code:"BATT-PP-DRAFT",name:"电池护照访问权实施法案（草案 · 未通过）",en:"Draft Implementing Act — Battery Passport Access Rights (Art.77(9))",num:"BATT Art.77(9) 授权（草案征求意见中）",celex:"—（未通过，无 CELEX）",kind:"草案（未通过）",scope:"电池与原材料",level:"二级立法",parent:"BATT 电池条例",st:["cond","未通过 · 草案征求意见"],adopted:"— 未通过（法定应于 2026-08-18 前通过，已逾期）",oj:"— 未公布",ojRef:"—",force:"— 未生效",issuer:"欧盟委员会（实施立法程序中）",addr:"委员会草案征求意见（意见期截至 2026-11-16，据追踪）",overview:"界定哪些主体基于「合法利益」可访问电池护照受限数据（维修、再制造、再利用、回收等）。护照本身 2027-02-18 固定日不变，本法案决定的是数据开放范围与权限设计。",relevance:"护照系统权限与数据治理设计的直接依据，IT 与合规需在法案通过后立即对照调整；对应节点 b34。",link:EUR_BATT,core:"BATT",node:"b34"},
+{code:"BATT-PERF-DRAFT",name:"性能与耐久性最低值授权法案（草案 · 未通过）",en:"Draft Delegated Acts — Minimum Performance Values (Art.9 / 10)",num:"草案 Ares(2026)9188325（工业电池）等",celex:"—（未通过，无 CELEX）",kind:"草案（未通过）",scope:"电池与原材料",level:"二级立法",parent:"BATT 电池条例",st:["cond","未通过"],adopted:"— 未通过（Art.9 草案据追踪拟 2027 年 Q2）",oj:"— 未公布",ojRef:"—",force:"— 未生效",issuer:"欧盟委员会（授权立法程序中）",addr:"委员会草案（Ares 编号，据二手追踪，U-2）",overview:"为便携通用电池（Art.9）与 LMT、工业电池（Art.10）设定电化学性能与耐久性最低值。文件义务已于 2024-08-18 适用，但「最低值达标」义务等本法案通过后 18/24 个月才触发。",relevance:"产品性能门槛的触发监测项；对应节点 b26 / b34。",link:EUR_BATT,core:"BATT",node:"b34"},
+{code:"BATT-SIMPL",name:"环境简化一揽子提案（拟修订 BATT）",en:"Environmental Simplification Omnibus Proposal COM(2025) 981 final",num:"COM(2025) 981 final（提案）",celex:"—（提案）",kind:"提案",scope:"电池与原材料",level:"二级立法",parent:"BATT 电池条例",st:["exp","提案阶段 · 未通过"],adopted:"2025-12-10（委员会提出）",oj:"— 未公布",ojRef:"—",force:"— 无生效日",issuer:"欧盟委员会（提案机构）",addr:"委员会提案文件；议会 ENVI 委员会与理事会审议中（据追踪，U-6）",overview:"2025-12-10 环境简化一揽子提案，拟修订 BATT 与 Regulation (EU) 2024/1244 以减少报告负担，另有暂停 EPR 授权代表规则的拟议内容。据追踪，议会 ENVI 委员会 2026-10-05 通过报告、理事会 2026-10-21 通过谈判立场，准确阶段待官方记录复核（U-6）。",relevance:"若通过，将直接改变 BATT 的报告与 EPR 安排，是 BATT 现行口径的中期修订风险点。",link:EUR_BATT,core:"BATT"},
+/* ---------- NZIA 二级立法（据核查底稿表 2-B） ---------- */
+{code:"NZIA-1100",name:"净零战略项目遴选指南（实施决定）",en:"Commission Implementing Decision (EU) 2025/1100",num:"Implementing Decision (EU) 2025/1100",celex:"待以 EUR-Lex 复核",kind:"实施决定",scope:"工业与制造",level:"二级立法",parent:"NZIA 净零工业法",st:["ok","已通过"],adopted:"2025-05-23",oj:"2025 年公布（确切 OJ 日期以 EUR-Lex 为准）",ojRef:"2025-05-23 一揽子四法案之一",force:"2025-05-23 通过",issuer:"欧盟委员会",addr:"欧盟官方公报",overview:"为 NZIA Art.13–14 净零战略项目认定提供遴选指南，统一成员国与委员会评估战略项目的口径；与主要组件清单、韧性清单、拍卖非价格标准三件法案同日通过。",relevance:"申报战略项目的实操依据；对应 NZIA 看板节点 n12。",link:EUR_NZIA,core:"NZIA",node:"n12"},
+{code:"NZIA-1463",name:"净零技术主要组件清单（授权条例）",en:"Commission Delegated Regulation (EU) 2025/1463",num:"Delegated Regulation (EU) 2025/1463",celex:"待以 EUR-Lex 复核",kind:"授权条例",scope:"工业与制造",level:"二级立法",parent:"NZIA 净零工业法",st:["ok","已通过"],adopted:"2025-05-23",oj:"2025 年公布（勘误细节待复核）",ojRef:"2025-05-23 一揽子四法案之一",force:"2025-05-23 通过",issuer:"欧盟委员会（授权立法）",addr:"欧盟官方公报",overview:"列明主要用于净零技术制造的特定组件清单，是判断制造项目与供应链是否落入 NZIA 范围、以及韧性评估的基础清单之一。",relevance:"界定「主要组件」直接影响战略项目申报与采购韧性判断的范围；对应节点 n12。",link:EUR_NZIA,core:"NZIA",node:"n12"},
+{code:"NZIA-1178",name:"最终产品及主要组件清单（实施条例 · 韧性）",en:"Commission Implementing Regulation (EU) 2025/1178",num:"Implementing Regulation (EU) 2025/1178",celex:"待以 EUR-Lex 复核",kind:"实施条例",scope:"工业与制造",level:"二级立法",parent:"NZIA 净零工业法",st:["ok","已通过"],adopted:"2025-05-23",oj:"2025 年公布（确切 OJ 日期以 EUR-Lex 为准）",ojRef:"2025-05-23 一揽子四法案之一",force:"2025-05-23 通过",issuer:"欧盟委员会（实施立法）",addr:"欧盟官方公报",overview:"列明净零技术最终产品及其主要特定组件清单，是 Art.25 公共采购与 Art.26/28 中「韧性」标准判断（对单一第三国供应依赖度）适用的基础。",relevance:"投标与采购合规判断产品是否触发韧性要求的第一查表；对应节点 n12。",link:EUR_NZIA,core:"NZIA",node:"n12"},
+{code:"NZIA-1176",name:"可再生能源拍卖非价格标准（实施条例）",en:"Commission Implementing Regulation (EU) 2025/1176",num:"Implementing Regulation (EU) 2025/1176",celex:"待以 EUR-Lex 复核",kind:"实施条例",scope:"工业与制造",level:"二级立法",parent:"NZIA 净零工业法",st:["ok","已通过"],adopted:"2025-05-23",oj:"2025 年公布（确切 OJ 日期以 EUR-Lex 为准）",ojRef:"2025-05-23 一揽子四法案之一",force:"配合 Art.26 自 2025-12-30 适用",issuer:"欧盟委员会（实施立法）",addr:"欧盟官方公报",overview:"细化 NZIA Art.26 拍卖非价格标准：预选标准（负责任商业行为、网络/数据安全、按时交付能力）与授标标准（可持续性与韧性权重）的具体适用方法。",relevance:"参与成员国可再生能源拍卖的投标口径直接依据；对应节点 n07 / n12。",link:EUR_NZIA,core:"NZIA",node:"n12"},
+{code:"NZIA-CO2",name:"Art.23 CO₂ 授权法案与 44 家份额决定",en:"Delegated Act & Commission Decision — Art.23 CO₂ Injection Shares",num:"Art.23 授权法案 + 委员会决定（文号待核查，U-8）",celex:"待核查（U-8）",kind:"授权条例",scope:"工业与制造",level:"二级立法",parent:"NZIA 净零工业法",st:["pend","已通过 · OJ 待核查"],adopted:"授权法案 2025-05-21 · 份额决定 2025-05-22",oj:"待核查（U-8）",ojRef:"经议会/理事会 2 个月审查后公布（确切日期未核实）",force:"待核查（U-8）",issuer:"欧盟委员会",addr:"欧盟官方公报（日期待核查）",overview:"识别 2020–2023 年产量合计达欧盟 95% 的 44 家油气生产商为义务主体，按产量份额逐家计算 2030 年 50 Mt/年 CO₂ 注入能力分摊（NAM 约 6.35 Mt/年居首）；豁免门槛为产量低于 61 万吨油当量或低于欧盟总量 5%。",relevance:"Art.23 义务的直接设定文件；2025 年 10 月已有 15 起诉讼在欧盟普通法院挑战相关法案（不暂停义务）；对应节点 n13。",link:"https://climate.ec.europa.eu/news-other-reads/news/commission-identifies-eu-oil-and-gas-producers-provide-new-co2-storage-solutions-hard-abate-2025-05-22_en",core:"NZIA",node:"n13"},
+{code:"NZIA-GUIDE",name:"Art.25 / 26 适用指南（2026 年 · 文号待核查）",en:"Commission Guidance on Art.25 / 26 Application (2026)",num:"C/2026/4623、C/2026/4113、C/2026/123（据二手提及，U-8）",celex:"待核查（U-8）",kind:"指南与通知",scope:"工业与制造",level:"指南与标准",parent:"NZIA 净零工业法",st:["pend","据提及已发布 · 文号待复核"],adopted:"2026 年（据二手来源提及）",oj:"待以 EUR-Lex 复核（U-8）",ojRef:"—",force:"指南，无强制力",issuer:"欧盟委员会",addr:"欧盟官方公报 C 系列（待复核）",overview:"据 LexisNexis 与爱尔兰政府 NZIA 页面提及，委员会于 2026 年发布 Art.25（公共采购）与 Art.26（拍卖）适用指南。文号与发布日期未以 EUR-Lex 复核，入库引用前须闭环（U-8）。",relevance:"采购与拍卖非价格标准的官方解释口径；另有 Implementing Regulation (EU) 2026/718（采购可持续性底线，仅风机叶片）同样待复核。",link:EUR_NZIA,core:"NZIA"},
+/* ---------- 成员国落实（据核查底稿第 4 节；只列有来源的事实） ---------- */
+{code:"MS-DE-BATT",name:"德国电池执行法 BattDG",en:"Batterierecht-Durchführungsgesetz (BattDG) — Germany",num:"BGBl. 2025 I Nr.233（2025-11-25 修正案 Nr.286）",celex:"—（成员国法，无 CELEX）",kind:"成员国法律",scope:"成员国落实",level:"成员国落实",parent:"BATT 电池条例",st:["ok","已生效"],adopted:"2025-09-30 签署",oj:"2025-10-06（BGBl. 公布）",ojRef:"BGBl. 2025 I Nr.233",force:"2025-10-07（另有一来源称 2025-09-11，U-12）",issuer:"德国联邦立法",addr:"德国联邦法律公报 BGBl.",overview:"德国执行 BATT 的国内法，取代旧 BattG：主管机构 Umweltbundesamt（UBA），生产者登记委托 stiftung ear（ear-Portal）发放 Batt-Reg.-Nr. DE；无德国机构的外国生产者须委托德国授权代表登记；罚则据追踪为登记违规最高 10 万欧元、尽调违规最高 50 万欧元（§60(3)）。",relevance:"在德投放电池的市场准入与登记路径以本法为准；生效日出入须以 BGBl. 原文闭环（U-12）。逐国详情见「成员国落地」页。",link:"https://eubatteryregulation.com/countries/germany/",core:"states"},
+{code:"MS-DE-VALLEY",name:"德国净零加速谷指定（3 个）",en:"Net-Zero Acceleration Valleys — Germany",num:"委员会官方加速谷名单",celex:"—（成员国指定，无 CELEX）",kind:"成员国执行安排",scope:"成员国落实",level:"成员国落实",parent:"NZIA 净零工业法",st:["ok","已指定"],adopted:"截至基准日已指定",oj:"—（指定制，无 OJ 公布）",ojRef:"委员会净零加速谷官方名单",force:"指定生效（谷内项目享集中环评与许可便利）",issuer:"德国（成员国指定）· 欧盟委员会公布名单",addr:"欧盟委员会净零加速谷名单页",overview:"德国已指定 3 个净零加速谷：Lausitz、NordWest Deutschland、Rheinisches Revier，占委员会官方名单 4 个中的 3 个；另 LyondellBasell Wesseling 化工脱碳项目 2025 年 6 月获选 NZIA 战略项目。",relevance:"在德选址净零制造项目时，谷内与谷外的许可与环评路径不同，应优先核对项目是否落入谷范围。",link:EC_VALLEY,core:"states"},
+{code:"MS-ES",name:"西班牙成员国执行（Navarra 加速谷 + 生产者登记）",en:"Member State Implementation — Spain",num:"MITECO Registro de Productores de Producto",celex:"—（成员国安排，无 CELEX）",kind:"成员国执行安排",scope:"成员国落实",level:"成员国落实",parent:"NZIA / BATT",st:["ok","部分已落实"],adopted:"—",oj:"—",ojRef:"委员会净零加速谷官方名单；西班牙 MITECO 登记",force:"执行中",issuer:"西班牙成员国机关（MITECO 等）",addr:"欧盟委员会净零加速谷名单页",overview:"NZIA 侧：Navarra 净零技术加速谷已指定，为委员会官方名单 4 个之一。BATT 侧：通用生产者登记为 MITECO 的 Registro de Productores de Producto，注册号须显示在发票上；电池品类是否经该登记办理待确认（U-13）。NZIA 单一联络点具体机构待核查（U-14）。",relevance:"西班牙项目的加速谷选址与 EPR 登记路径汇总；逐国详情见「成员国落地」页。",link:EC_VALLEY,core:"states"},
+{code:"MS-FR",name:"法成员国执行（SYDEREP 登记 + SPOC 状态）",en:"Member State Implementation — France",num:"ADEME SYDEREP · 唯一识别号 IDU",celex:"—（成员国安排，无 CELEX）",kind:"成员国执行安排",scope:"成员国落实",level:"成员国落实",parent:"BATT / NZIA",st:["pend","登记已运行 · SPOC 未指定"],adopted:"—",oj:"—",ojRef:"ADEME 登记系统；SPOC 状态据 NGO/行业追踪（非官方名单，U-14）",force:"执行中",issuer:"法国成员国机关（ADEME 等）",addr:"追踪来源：Bellona Article 23 Watch 年度报告",overview:"BATT 侧：生产者通过 ADEME 的 SYDEREP 登记获唯一识别号 IDU（每个 EPR 品类一个），并加入电池品类 éco-organisme 履行 EPR（机构名称待核查，U-13）。NZIA 侧：截至 2025 年 11 月追踪与 2026 年 9 月行业反馈，法国在委员会公开清单上显示「none currently」，未指定 NZIA 专门单一联络点。",relevance:"在法登记路径明确，但 NZIA 许可对接窗口缺位，在法项目需预留程序时间；逐国详情见「成员国落地」页。",link:"https://network.bellona.org/content/uploads/sites/6/2025/05/Annual-Report-2026-Article-23-1.pdf",core:"states"},
+{code:"MS-NL",name:"荷兰成员国执行（SPOC 已运行 + NAM 分摊）",en:"Member State Implementation — Netherlands",num:"SPOC 集中化运行（机构全称待官方清单复核，U-14）",celex:"—（成员国安排，无 CELEX）",kind:"成员国执行安排",scope:"成员国落实",level:"成员国落实",parent:"NZIA / BATT",st:["pend","SPOC 已运行 · 机构名待复核"],adopted:"—",oj:"—",ojRef:"SPOC 状态据 NGO 追踪（非官方名单，U-14）",force:"执行中",issuer:"荷兰成员国机关",addr:"追踪来源：Bellona Article 23 Watch 年度报告",overview:"NZIA 侧：2025 年 11 月追踪将荷兰列为 SPOC「已运行、集中化」国家；Art.23 方面，NAM（Nederlandse Aardolie Maatschappij）为最大单个义务主体，分摊约 6.35 Mt/年 CO₂ 注入能力。BATT 侧：电池生产者登记的具体机构与注册名待核查（U-13）。",relevance:"荷兰 SPOC 可用性较好、Art.23 敞口集中在 NAM；逐国详情见「成员国落地」页。",link:"https://network.bellona.org/content/uploads/sites/6/2025/05/Annual-Report-2026-Article-23-1.pdf",core:"states"},
+{code:"MS-PL",name:"波兰成员国执行（SPOC + BDO 登记 + Orlen 分摊）",en:"Member State Implementation — Poland",num:"BDO 登记数据库（省级元帅办公室管理）",celex:"—（成员国安排，无 CELEX）",kind:"成员国执行安排",scope:"成员国落实",level:"成员国落实",parent:"NZIA / BATT",st:["pend","SPOC 已运行 · 电池登记待确认"],adopted:"—",oj:"—",ojRef:"SPOC 状态据 NGO 追踪（非官方名单，U-14）",force:"执行中",issuer:"波兰成员国机关",addr:"追踪来源：Bellona Article 23 Watch 年度报告",overview:"NZIA 侧：追踪将波兰列为 SPOC「已运行、集中化」国家；Orlen 分摊约 4.10 Mt/年 CO₂ 注入能力。BATT 侧：通用登记数据库为 BDO（产品、包装、废弃物，可按 NIP 查询），是否为电池 EPR 专门登记入口待核查（U-13）；许可改革与加速谷指定待核查。",relevance:"波兰项目的许可对接与登记路径汇总；逐国详情见「成员国落地」页。",link:"https://network.bellona.org/content/uploads/sites/6/2025/05/Annual-Report-2026-Article-23-1.pdf",core:"states"},
+{code:"MS-IT",name:"意大利成员国执行（SPOC 状态 + Art.23 主体）",en:"Member State Implementation — Italy",num:"SPOC 未指定（据 2025-11 追踪，U-14）",celex:"—（成员国安排，无 CELEX）",kind:"成员国执行安排",scope:"成员国落实",level:"成员国落实",parent:"NZIA / BATT",st:["pend","SPOC 未指定 · 登记待核查"],adopted:"—",oj:"—",ojRef:"SPOC 状态据 NGO 追踪（非官方名单，U-14）",force:"执行中",issuer:"意大利成员国机关",addr:"追踪来源：Bellona Article 23 Watch 年度报告",overview:"NZIA 侧：2025 年 11 月追踪称意大利未指定 NZIA 专门 SPOC（与法国、爱尔兰、罗马尼亚同组）；Eni、Shell Italia 均为 Art.23 的 44 家义务主体之一。BATT 侧：电池生产者登记机构与注册名待核查（U-13）；许可改革、加速谷指定情况待核查。",relevance:"意大利许可对接窗口与电池登记路径均未闭环，在意项目须先向主管机关确认路径；逐国详情见「成员国落地」页。",link:"https://network.bellona.org/content/uploads/sites/6/2025/05/Annual-Report-2026-Article-23-1.pdf",core:"states"}
+];
+var LIBF={q:"",scope:"all",kind:"all",level:"all"};
+function libLevel(L){return L.level||(L.core&&LAWNAME[L.core]?"母法":"关联法规")}
+function libParent(L){return L.parent||(L.core&&LAWNAME[L.core]?L.core+"（本法）":"—")}
+function libCardHtml(L){
+  return '<button type="button" class="lib-card" data-lib="'+L.code+'"><span class="lc-top"><span class="tag plain">'+esc(libLevel(L))+'</span><span class="tag plain">'+esc(L.code)+'</span><span class="tag '+L.st[0]+'">'+esc(L.st[1])+'</span><span class="tag plain">'+esc(L.kind)+' · '+esc(L.scope)+'</span></span>'
+   +'<h4>'+esc(L.name)+'</h4><span class="num">'+esc(L.num)+' · CELEX '+esc(L.celex)+'</span>'
+   +'<span class="ov">'+esc(L.overview)+'</span>'
+   +'<span class="meta"><span>公布 <b>'+esc(L.oj)+'</b> · '+esc(L.ojRef)+'</span><span>生效 <b>'+esc(L.force)+'</b></span></span></button>';
+}
+function renderLibrary(){
+  var grid=$("#libGrid");if(!grid)return;
+  var rows=LIBRARY.filter(function(L){
+    if(LIBF.level!=="all"&&libLevel(L)!==LIBF.level)return false;
+    if(LIBF.scope!=="all"&&L.scope!==LIBF.scope)return false;
+    if(LIBF.kind!=="all"&&L.kind!==LIBF.kind)return false;
+    if(LIBF.q){var hay=(L.code+" "+L.name+" "+L.en+" "+L.num+" "+L.celex+" "+libLevel(L)+" "+libParent(L)+" "+L.overview+" "+L.relevance).toLowerCase();if(hay.indexOf(LIBF.q.toLowerCase())<0)return false;}
+    return true;
+  });
+  grid.innerHTML=rows.map(libCardHtml).join("");
+  $$("[data-lib]",grid).forEach(function(b){b.addEventListener("click",function(){openLib(b.getAttribute("data-lib"))})});
+  var lv={};LIBRARY.forEach(function(L){var k=libLevel(L);lv[k]=(lv[k]||0)+1});
+  var lvTxt=["母法","二级立法","指南与标准","成员国落实","关联法规"].filter(function(k){return lv[k]}).map(function(k){return k+" "+lv[k]}).join(" · ");
+  $("#libMeta").textContent="显示 "+rows.length+" 条（库内全部 "+LIBRARY.length+" 条："+lvTxt+"）";
+  $("#libEmpty").hidden=rows.length>0;
+}
+function openLib(code){
+  var L=null;LIBRARY.forEach(function(x){if(x.code===code)L=x});if(!L)return;
+  $("#libModalBody").innerHTML='<div><span class="tag plain">'+esc(libLevel(L))+'</span> <span class="tag plain">'+esc(L.code)+'</span> <span class="tag '+L.st[0]+'">'+esc(L.st[1])+'</span> <span class="tag plain">'+esc(L.kind)+' · '+esc(L.scope)+'</span></div>'
+   +"<h3>"+esc(L.name)+"</h3>"
+   +'<div style="font-size:12.5px;color:var(--muted);font-family:ui-monospace,Consolas,monospace">'+esc(L.en)+'</div>'
+   +"<dl><dt>层级</dt><dd>"+esc(libLevel(L))+"</dd>"
+   +"<dt>所属母法</dt><dd>"+esc(libParent(L))+"</dd>"
+   +"<dt>文号</dt><dd>"+esc(L.num)+"</dd>"
+   +"<dt>CELEX</dt><dd>"+esc(L.celex)+"</dd>"
+   +"<dt>发布机构</dt><dd>"+esc(L.issuer)+"</dd>"
+   +"<dt>通过 / 提出</dt><dd>"+esc(L.adopted)+"</dd>"
+   +"<dt>发布时间</dt><dd>"+esc(L.oj)+"（官方公报公布）</dd>"
+   +"<dt>公布出处</dt><dd>"+esc(L.ojRef)+"</dd>"
+   +"<dt>公布地址</dt><dd>"+esc(L.addr)+"</dd>"
+   +"<dt>生效</dt><dd>"+esc(L.force)+"</dd></dl>"
+   +'<div class="desc"><b>概览</b><br>'+esc(L.overview)+"<br><br><b>与本工作台的关联</b><br>"+esc(L.relevance)+"</div>"
+   +'<div class="src"><div style="font-size:12px;color:var(--muted);margin-bottom:3px">来源链接</div><a href="'+L.link+'" target="_blank" rel="noopener">'+esc(L.link)+' ↗</a></div>'
+   +((L.core&&LAWNAME[L.core])||L.core==="states"||L.node?'<div class="nav2">'
+     +(L.node?'<button type="button" id="libNode"><span style="color:var(--muted)">本工作台 · 节点</span><b>打开对应节点档案 →</b></button>':"")
+     +(L.core&&LAWNAME[L.core]?'<button type="button" id="libGoto"><span style="color:var(--muted)">本工作台</span><b>进入'+LAWNAME[L.core]+'看板 →</b></button>':"")
+     +(L.core==="states"?'<button type="button" id="libGoto"><span style="color:var(--muted)">本工作台</span><b>打开成员国落地页 →</b></button>':"")
+     +'</div>':"");
+  var g=$("#libGoto");if(g)g.addEventListener("click",function(){closeLib();showView(L.core)});
+  var nb=$("#libNode");if(nb)nb.addEventListener("click",function(){closeLib();openModal(L.node)});
+  $("#libModal").classList.add("open");$("#overlay").classList.add("open");
+}
+function closeLib(){$("#libModal").classList.remove("open");if(!$("#modal").classList.contains("open"))$("#overlay").classList.remove("open")}
+
+/* ================= DYNAMICS FEED （动态） ================= */
+/* entries derived from verified nodes / state facts; date desc in panel */
+var FEED={
+BATT:[
+{date:"2026-11-11",cat:"二级立法",title:"Delegated Regulation (EU) 2026/1770 起施行：Art.11 豁免扩至 8 类",body:"可拆卸/可替换豁免清单由 2 类扩至 8 类（智能手表/可穿戴、充电玩具暂至 2030-07-31、无线食品温度探头、ATEX 设备、贴身给药装置等），直接收窄 2027-02-18 Art.11 节点的适用范围。产品线适用性需按新清单逐项复核。",node:"b32"},
+{date:"2026-09-16",cat:"二级立法",title:"Implementing Decision (EU) 2026/2048 公布：首个协调标准 EN 18060:2025",body:"引用道路车辆电池性能与耐久性协调标准 EN 18060:2025，产生符合性推定。Art.10 文件义务的检测口径自此有据可依。",node:"b33"},
+{date:"2026-07-26",cat:"待核查",title:"尽职调查指南发布期限已到，发布情况未确认",body:"经 (EU) 2025/1561 修订的指南发布期限为 2026-07-26。截至基准日未见权威发布确认，指南是否已发布、文号为何列入待核查（U-4）——这是 2027-08-18 尽调义务准备工作的前置输入。",node:"b15"},
+{date:"2025-10-07",cat:"成员国执行",title:"德国 BattDG 生效：登记与罚则落地",body:"德国以 Batterierecht-Durchführungsgesetz（BattDG）取代旧 BattG：主管机构 UBA、登记委托 stiftung ear（Batt-Reg.-Nr. DE）；据追踪，登记违规最高罚 10 万欧元、尽调违规最高罚 50 万欧元。生效日另有一来源称 2025-09-11，以 BGBl. 原文为准（U-12）。",node:null},
+{date:"2025-07-31",cat:"二级立法",title:"Regulation (EU) 2025/1561 生效：尽调义务推迟两年",body:"Omnibus IV「stop-the-clock」修订生效：供应链尽调义务 2025-08-18 → 2027-08-18，指南期限 → 2026-07-26。原按 2025 年排期的尽调合规计划应整体后移并重新排期。",node:"b31"},
+{date:"2025-07-24",cat:"二级立法",title:"Delegated Regulation (EU) 2025/606：回收计算方法确定",body:"回收效率与材料回收的计算/核查方法通过并生效，2025-12-31 第一档回收效率目标自此可计量。OJ 期号/页码入库前待复核（U-5）。",node:"b30"}
+],
+NZIA:[
+{date:"2026-07-01",cat:"开始适用",title:"Art.25 公共采购要求一般适用",body:"过渡期结束：公共采购计入可持续性与韧性贡献的要求不再限于中央采购机构与 2500 万欧元以上合同，韧性判断以 (EU) 2025/1178 清单为基础。投标口径需按一般适用版本更新。",node:"n09"},
+{date:"2026-06-30",cat:"成员国执行",title:"Art.23 年度报告开始 + 成员国罚则期限到达",body:"44 家油气生产商自本日起每年提交执行进展报告；成员国须在同日前建立 Art.23 处罚制度。据 NGO 年度报告仅少数国家已着手建立框架，逐国立法情况待核查（U-9）。详见「成员国落实看板」。",node:"n08"},
+{date:"2025-12-30",cat:"开始适用",title:"Art.26 / 28 非价格标准开始适用",body:"成员国须对每年至少 30% 拍卖量（或至少 6 GW）适用非价格标准：预选看负责任商业行为、网络/数据安全、按时交付能力；授标中可持续与韧性合计占 15–30%。细则见 (EU) 2025/1176。",node:"n07"},
+{date:"2025-10-01",cat:"执行评估",title:"Art.23 遭 15 起诉讼挑战；委员会评估「进展不足」",body:"2025 年 10 月已有 15 起诉讼在欧盟普通法院挑战 Art.23 相关法案（诉讼不暂停义务）；委员会 2026 年进展报告评估 2025 年达标计划「尚未显示足够进展」。案号与状态待核查（U-8）。",node:"n06"},
+{date:"2025-05-23",cat:"二级立法",title:"一揽子四法案同日通过：非价格与韧性标准成套落地",body:"Implementing Decision (EU) 2025/1100（战略项目遴选指南）、Delegated Regulation (EU) 2025/1463（主要组件清单）、Implementing Regulation (EU) 2025/1178（最终产品及组件清单）、Implementing Regulation (EU) 2025/1176（拍卖非价格标准）同日通过。",node:"n12"},
+{date:"2025-05-22",cat:"二级立法",title:"CO₂ 授权法案与 44 家份额决定通过",body:"识别 2020–2023 年产量合计达欧盟 95% 的义务主体并逐家计算 2030 年 50 Mt/年注入能力的分摊份额（NAM 约 6.35 Mt/年居首）。OJ 公布日与 CELEX 待核查（U-8）。",node:"n13"}
+],
+IAA:[
+{date:"2026-12-01",cat:"立法程序 · 拟",title:"联合委员会表决（拟）：ITRE / IMCO / INTA",body:"拟议排期，尚未发生。5000 余项修正案的处理结果将决定议会文本形态，该日期能否守住存在不确定性。",node:"a08"},
+{date:"2026-09-10",cat:"立法程序",title:"理事会工作组审议主席国折中文本",body:"主要拟议改动：以基于贸易协定与产品市场准入的体系，替代宽泛的「Made in Europe」概念。截至基准日未见理事会总方针达成或三方会谈开始的公开记录（U-11）。",node:"a07"},
+{date:"2026-09-09",cat:"立法程序",title:"三位报告员草案报告发布：267 项修正案",body:"草案整体比委员会提案更进取（如 2036 年战略部门 50%「Made in Europe」门槛，均为拟议）；其后各党团共提出 5000 余项修正案，含 EPP 三名议员的整体否决修正案，文本争议度高。",node:"a06"},
+{date:"2026-04-29",cat:"立法程序",title:"报告员任命：三委员会联合审议",body:"ITRE + IMCO + INTA 按议会程序规则 Rule 59 联合审议。报告员：Christophe Grudler（ITRE）、Pierre Jouvet（IMCO）、Anna Cavazzini（INTA）。",node:"a05"},
+{date:"2026-03-04",cat:"立法程序",title:"委员会正式提案 COM(2026) 100 final",body:"提案为条例草案，拟修订 (EU) 2018/1724、NZIA (EU) 2024/1735 与 (EU) 2024/3110。注意：参考材料中的 COM(2025)925 final 系错误文号，不要使用。",node:"a04"},
+{date:"2025-09-01",cat:"立法程序",title:"更名：去掉「Decarbonisation」",body:"冯德莱恩在 2025 年国情咨文中将法案由 Industrial Decarbonisation Accelerator Act 更名为 Industrial Accelerator Act，覆盖范围扩大至更广泛的战略部门。",node:"a03"}
+]};
+var FEED_DOT={BATT:"b",NZIA:"n",IAA:"i"};
+function feedItemHtml(e,law,showLaw){
+  var n=e.node?byId(e.node):null;
+  var src=n?n.source:null;
+  return '<div class="feed-item"><span class="fd">'+e.date+'</span><span class="fdot '+FEED_DOT[law]+'" aria-hidden="true"></span><div>'
+   +'<h4>'+(showLaw?lawTag(law)+" ":"")+'<span class="tag plain">'+esc(e.cat)+'</span> '+esc(e.title)+'</h4>'
+   +'<p>'+esc(e.body)+'</p>'
+   +'<span class="fa">'+(e.node?'<button type="button" data-node="'+e.node+'">打开节点档案</button>':"")+(src?'<a href="'+src+'" target="_blank" rel="noopener">官方来源 ↗</a>':"")+'</span>'
+   +'</div></div>';
+}
+function feedPanelHtml(law){
+  var items=FEED[law].slice().sort(function(a,b){return a.date<b.date?1:-1});
+  return '<div class="panel"><h3>'+LAWNAME[law]+' · 动态</h3><p class="sub">本法的官方动态流：二级立法通过与施行、立法程序进展、成员国执行与评估，按日期倒序。每条均可打开对应节点档案或官方来源。以下为截至数据基准日 2026-11-30 已核查的条目；接入本地平台后按日增补。</p><div class="feed">'
+   +items.map(function(e){return feedItemHtml(e,law,false)}).join("")+'</div></div>';
+}
+function renderHomeFeed(){
+  var host=$("#homeFeed");if(!host)return;
+  var all=[];
+  LAWS.forEach(function(law){FEED[law].forEach(function(e){all.push({e:e,law:law})})});
+  all.sort(function(a,b){return a.e.date<b.e.date?1:-1});
+  host.innerHTML=all.slice(0,6).map(function(x){return feedItemHtml(x.e,x.law,true)}).join("");
+  bindNodes(host);
+}
+
+/* ================= FOCUS PANELS （按法定制要素看板） ================= */
+function focusPanelHtml(law){
+  if(law==="NZIA")return '<div class="panel"><h3>成员国落实看板</h3><p class="sub">NZIA 是条例、直接适用，成败在成员国执行。本看板按执行要素逐国对照：单一联络点（SPOC）、净零加速谷、Art.23 分摊与罚则。数据来自本工作台已核查的成员国事实（基准日 2026-11-30）；无确切来源的一律标待核查，逐国详情见「成员国落地」页。</p>'
+   +'<div class="stat-strip"><div class="ss"><div class="v">4 个</div><div class="l">加速谷已指定（德国 3 + 西班牙 1，委员会官方名单）</div></div><div class="ss"><div class="v">44 家</div><div class="l">Art.23 CO₂ 注入义务主体（油气生产商）</div></div><div class="ss"><div class="v">50 Mt/年</div><div class="l">2030 年 CO₂ 注入能力目标，由 44 家分摊</div></div><div class="ss"><div class="v">2026-06-30</div><div class="l">Art.23 罚则建立期限——据 NGO 报告仅少数国家已着手（U-9）</div></div></div>'
+   +'<table class="ftable"><thead><tr><th style="width:86px">国家</th><th>单一联络点 SPOC（Art.6，期限 2024-12-30）</th><th>净零加速谷</th><th>Art.23 分摊 / 相关主体</th><th>落实提示</th></tr></thead><tbody>'
+   +'<tr><td><b>德国</b></td><td>具体机构名称与层级（联邦/州）待官方清单复核（U-14）</td><td><b>3 个已指定</b>：Lausitz、NordWest Deutschland、Rheinisches Revier</td><td>未在已核查的最大分摊名单中单列</td><td>LyondellBasell Wesseling 项目 2025-06 获选战略项目</td></tr>'
+   +'<tr><td><b>法国</b></td><td><b>未指定</b>专门 SPOC（截至 2025-11 追踪，委员会清单显示「none currently」）</td><td>未见官方指定</td><td>待核查</td><td>许可对接窗口缺位，在法项目需预留程序时间</td></tr>'
+   +'<tr><td><b>荷兰</b></td><td><b>已运行 · 集中化</b>（机构全称待官方清单复核，U-14）</td><td>未见官方指定</td><td><b>NAM 分摊约 6.35 Mt/年</b>，为最大单个义务主体</td><td>SPOC 可用性较好；Art.23 敞口集中在 NAM</td></tr>'
+   +'<tr><td><b>波兰</b></td><td><b>已运行 · 集中化</b></td><td>未见官方指定</td><td><b>Orlen 分摊约 4.10 Mt/年</b></td><td>许可改革 / 加速谷指定待核查</td></tr>'
+   +'<tr><td><b>西班牙</b></td><td>具体机构待核查（U-14）</td><td><b>Navarra 已指定</b>（官方名单 4 个之一）</td><td>待核查</td><td>Navarra 谷内项目可享集中环评与许可便利</td></tr>'
+   +'<tr><td><b>意大利</b></td><td><b>未指定</b>专门 SPOC（截至 2025-11 追踪）</td><td>未见官方指定</td><td>Eni、Shell Italia 均为 44 家义务主体之一</td><td>许可改革、加速谷指定情况待核查</td></tr>'
+   +'</tbody></table>'
+   +'<h3 class="col-h" style="margin-top:18px">相关节点</h3><div data-role="focusNodes"></div></div>';
+  if(law==="BATT")return '<div class="panel"><h3>成员国执行与登记</h3><p class="sub">BATT 在成员国的落地抓手是登记、主管机构与罚则：生产者须在使用国登记并履行 EPR，外国生产者无当地机构的须委托授权代表。本看板汇总已核查 6 国的登记入口与罚则，未核实的一律标待核查；逐国详情见「成员国落地」页。</p>'
+   +'<table class="ftable"><thead><tr><th style="width:86px">国家</th><th>主管机构 / 登记入口</th><th>执行安排</th><th>罚则 / 备注</th></tr></thead><tbody>'
+   +'<tr><td><b>德国</b></td><td>主管 Umweltbundesamt（UBA）；登记委托 <b>stiftung ear</b>（ear-Portal），发 Batt-Reg.-Nr. DE</td><td>BattDG 2025-10-07 生效取代旧 BattG；无德国机构的外国生产者须委托德国授权代表登记</td><td>据追踪：登记违规最高 <b>10 万欧元</b>、尽调违规最高 <b>50 万欧元</b>（BattDG §60(3)）</td></tr>'
+   +'<tr><td><b>法国</b></td><td>ADEME 的 <b>SYDEREP</b> 登记，获唯一识别号 IDU（每个 EPR 品类一个）</td><td>加入电池品类 éco-organisme 履行 EPR；IDU 须展示并接受平台核查</td><td>éco-organisme 具体名称未以官方来源核实，待核查（U-13）</td></tr>'
+   +'<tr><td><b>荷兰</b></td><td>电池生产者登记的具体机构 / 注册名待核查（U-13）</td><td>—</td><td>登记入口未核实前，在荷投放市场须先向主管机关确认路径</td></tr>'
+   +'<tr><td><b>波兰</b></td><td>通用登记数据库 <b>BDO</b>（省级元帅办公室管理，可按 NIP 查询）</td><td>BDO 是否为电池 EPR 专门登记入口待核查（U-13）</td><td>—</td></tr>'
+   +'<tr><td><b>西班牙</b></td><td>MITECO 的 <b>Registro de Productores de Producto</b></td><td>注册号须显示在发票上；电池品类是否经该登记办理待确认（U-13）</td><td>—</td></tr>'
+   +'<tr><td><b>意大利</b></td><td>电池生产者登记机构 / 注册名待核查（U-13）</td><td>—</td><td>—</td></tr>'
+   +'</tbody></table>'
+   +'<h3 class="col-h" style="margin-top:18px">相关节点</h3><div data-role="focusNodes"></div></div>';
+  return '<div class="panel"><h3>审议分歧与观察点</h3><p class="sub">IAA 尚在普通立法程序，本看板的价值在看清三方立场差与决定性节点：哪些条款争议最大、哪一步先落地、对在欧投资与采购的影响从哪条开始算。</p>'
+   +'<table class="ftable"><thead><tr><th style="width:110px">机构</th><th>当前立场 / 进展</th><th>关键分歧点</th></tr></thead><tbody>'
+   +'<tr><td><b>欧盟委员会</b></td><td>2026-03-04 提出 COM(2026) 100 final 条例草案</td><td>原案设宽泛「Made in Europe」要求、单一数字许可、工业制造加速区、大额外资增值条件</td></tr>'
+   +'<tr><td><b>欧洲议会</b></td><td>ITRE/IMCO/INTA 联合审议；草案报告 2026-09-09 发布（267 项修正案），委员会表决拟 2026-12-01、全会立场拟 2026-12-14 当周</td><td>草案比提案更进取（如 2036 年战略部门 50%「Made in Europe」门槛，拟议）；5000 余项修正案含 EPP 议员整体否决案，文本不确定性大</td></tr>'
+   +'<tr><td><b>理事会</b></td><td>竞争力与增长工作组 2026-09-09 – 10 审议主席国折中文本；总方针未达成、三方会谈未开始（U-11）</td><td>拟以基于贸易协定与产品市场准入的体系，替代宽泛的「Made in Europe」概念——与议会方向相反，是三方会谈的核心争点</td></tr>'
+   +'</tbody></table>'
+   +'<h3 class="col-h" style="margin-top:18px">对企业的观察点</h3><ul class="kv"><li><b>FDI 附加条件：</b>对特定大额外国投资拟设增值条件，对中国企业的潜在影响最大，须在委员会表决文本明朗后做专项评估（细节以提案原文复核）。</li><li><b>采购原产地条款：</b>草案拟适用于 2029-01-01 当日或之后启动的程序——即使法案 2027 年通过，采购合规的实际触发也在 2029 年，排期勿提前。均为拟议，不可当现行法引用。</li><li><b>联动修订：</b>IAA 拟修订 NZIA (EU) 2024/1735，通过后 NZIA 看板的许可与非价格标准口径需同步复核。</li><li><b>时间预期：</b>业界普遍预计通过不早于 2027 年年中至年底；近期决定性节点为 2026-12-01 委员会表决与理事会总方针。</li></ul>'
+   +'<h3 class="col-h" style="margin-top:18px">相关节点</h3><div data-role="focusNodes"></div></div>';
+}
+
+/* ================= VIEW SWITCHING ================= */
+var CUR="overview";
+var VIEWNAME={overview:"总览",BATT:"电池条例",NZIA:"净零工业法",IAA:"工业加速器法案",states:"成员国落地",pending:"核查清单"};
+function showView(v){
+  CUR=v;
+  $$(".view").forEach(function(s){s.classList.toggle("active",s.id==="view-"+v)});
+  $$("#dockNav button[data-view]").forEach(function(b){b.setAttribute("aria-current",b.getAttribute("data-view")===v?"true":"false")});
+  var dc=$("#dockCur");if(dc)dc.textContent=VIEWNAME[v]||v;
+  var dk=$("#dock");if(dk){dk.classList.remove("open");$("#dockToggle").setAttribute("aria-expanded","false");}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$$("#dockNav button[data-view]").forEach(function(b){b.addEventListener("click",function(){showView(b.getAttribute("data-view"))})});
+$("#dockToggle").addEventListener("click",function(){
+  var dk=$("#dock");var open=dk.classList.toggle("open");
+  $("#dockToggle").setAttribute("aria-expanded",open?"true":"false");
+});
+document.addEventListener("click",function(e){
+  var g=e.target.closest?e.target.closest("[data-goto]"):null;
+  if(g)showView(g.getAttribute("data-goto"));
+});
+
+/* ================= OVERVIEW ================= */
+function renderOverview(){
+  var future=NODES.filter(function(n){return n.date&&n.date>=CUTOFF}).slice().sort(function(a,b){return a.date<b.date?-1:1});
+  var next=future[0];
+  var in12=NODES.filter(function(n){return n.date&&n.date>=CUTOFF&&n.date<="2027-11-30"}).length;
+  var cond=NODES.filter(function(n){return n.status==="cond"}).length;
+  var dNext=daysFromToday(next.date);
+  $("#kpiRow").innerHTML=
+    '<div class="kpi"><div class="k-lab">下一硬节点 · '+next.law+'</div><div class="k-val red">'+next.date+'</div><div class="k-note">'+esc(next.title)+'（'+esc(next.article)+'）· 距今日 '+dNext+' 天</div></div>'
+   +'<div class="kpi"><div class="k-lab">未来 12 个月到期</div><div class="k-val">'+in12+' 个</div><div class="k-note">有固定日期、落在 2026-12 – 2027-11 的节点</div></div>'
+   +'<div class="kpi"><div class="k-lab">条件性 · 未触发</div><div class="k-val">'+cond+' 个</div><div class="k-note">全部出自 BATT，等二级立法通过后起算</div></div>'
+   +'<div class="kpi"><div class="k-lab">待核查事项</div><div class="k-val">15 项</div><div class="k-note">U-1 – U-15 未闭环，见核查清单页</div></div>';
+  $("#queueHost").innerHTML=nodeListRows(future.slice(0,10),true)||'<div class="empty">无</div>';
+  bindNodes($("#queueHost"));
+  /* law coverage cards */
+  var SCOPE={
+    BATT:"管电池全生命周期合规：物质限制、碳足迹声明、标签与电池护照、回收含量、供应链尽职调查、废电池回收与生产者责任。条例直接适用，具体义务分阶段落到 2036 年。",
+    NZIA:"管净零技术本土制造的市场与程序条件：许可最长时限、战略项目认定、公共采购与拍卖的非价格标准、油气企业 CO₂ 注入义务，以及各成员国的执行安排。",
+    IAA:"尚在普通立法程序中的提案：工业产能加速、单一数字许可、「Made in EU」采购要求与大额外资附加条件。本看板追踪的是审议进度与草案内容，不是生效日期。"
+  };
+  var cards="";
+  LAWS.forEach(function(law){
+    var arr=lawNodes(law);
+    var fut=arr.filter(function(n){return n.date&&n.date>=CUTOFF}).sort(function(a,b){return a.date<b.date?-1:1})[0];
+    var condC=arr.filter(function(n){return n.status==="cond"}).length;
+    cards+='<article class="law-card '+law+'"><div>'+lawTag(law)+' '+LAWCFG[law].tag+'</div>'
+      +'<h3>'+LAWNAME[law]+'</h3><div class="en">'+LAWCFG[law].en+'</div>'
+      +'<p class="scope">'+SCOPE[law]+'</p>'
+      +'<div class="lc-facts"><span>已核查节点 <b>'+arr.length+' 个</b>'+(condC?' · 其中条件性未触发 <b>'+condC+' 个</b>':"")+'</span>'
+      +(fut?'<span>下一节点 <b>'+fut.date+'</b> '+esc(fut.title)+'</span>':'<span>下一节点 <b>—</b> 无固定日期</span>')
+      +'</div><button class="btn" type="button" data-goto="'+law+'">进入'+LAWNAME[law]+'看板 →</button></article>';
+  });
+  $("#lawCards").innerHTML=cards;
+  /* summaries */
+  $("#statesSummary").innerHTML='<ul class="kv" style="margin:0"><li><b>德国：</b>BattDG 已生效；3 个净零加速谷已指定。</li><li><b>荷兰 / 波兰：</b>SPOC 已运行（集中化）；NAM、Orlen 为 Art.23 最大分摊主体。</li><li><b>西班牙：</b>Navarra 加速谷已指定。</li><li><b>法国 / 意大利：</b>截至 2025 年 11 月追踪，尚未指定 NZIA 专门 SPOC。</li></ul>';
+  var groups={"BATT":0,"NZIA":0,"IAA":0,"跨法":0};
+  CHECKLIST.forEach(function(c){var s=c[1];if(s.indexOf("BATT")===0)groups.BATT++;else if(s.indexOf("NZIA")===0)groups.NZIA++;else if(s.indexOf("IAA")===0)groups.IAA++;else groups["跨法"]++;});
+  $("#pendingSummary").innerHTML='<ul class="kv" style="margin:0"><li>BATT 相关 '+groups.BATT+' 项：条件性日期触发日、公告机构清单、尽调指南、二级立法 OJ 信息。</li><li>NZIA 相关 '+groups.NZIA+' 项：Art.23 法案信息、逐国罚则、NECP 衔接。</li><li>IAA 相关 '+groups.IAA+' 项：理事会总方针与三方会谈状态。</li><li>成员国逐国核查 '+groups["跨法"]+' 项：德国 BattDG 生效日、登记入口、SPOC 官方清单、收集目标达标情况。</li></ul>';
+}
+
+/* ================= LAW BOARDS ================= */
+var LF={BATT:{q:"",status:"all",type:"all"},NZIA:{q:"",status:"all",type:"all"},IAA:{q:"",status:"all",type:"all"}};
+var CURSUB={BATT:"overview",NZIA:"overview",IAA:"overview"};
+function showSub(law,sub){
+  CURSUB[law]=sub;
+  $$("#view-"+law+" .subnav button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-sub")===sub?"true":"false")});
+  $$("#view-"+law+" .subpanel").forEach(function(p){p.classList.toggle("active",p.getAttribute("data-panel")===sub)});
+}
+function buildLawView(law){
+  var cfg=LAWCFG[law];var host=$("#view-"+law);
+  var facts=cfg.facts.map(function(f){return "<div><dt>"+f[0]+"</dt><dd>"+f[1]+"</dd></div>"}).join("");
+  var subBtns=cfg.subs.map(function(s,i){return '<button type="button" data-sub="'+s[0]+'" aria-pressed="'+(i===0?"true":"false")+'">'+s[1]+'</button>'}).join("");
+  var arr=lawNodes(law);
+  var fut=arr.filter(function(n){return n.date&&n.date>=CUTOFF}).sort(function(a,b){return a.date<b.date?-1:1});
+  var und=arr.filter(function(n){return !n.date});
+  var past=arr.filter(function(n){return n.date&&n.date<CUTOFF}).sort(function(a,b){return a.date>b.date?-1:1});
+  var typeCounts={};arr.forEach(function(n){typeCounts[n.type]=(typeCounts[n.type]||0)+1});
+  var typeHtml=Object.keys(typeCounts).sort(function(a,b){return typeCounts[b]-typeCounts[a]}).map(function(ty){return '<div class="dist-row"><div class="d-lab"><span>'+ty+'</span><b class="mono">'+typeCounts[ty]+'</b></div></div>'}).join("");
+  var statSeg="";["ok","cond","exp","pend"].forEach(function(st){var c=arr.filter(function(n){return n.status===st}).length;if(c)statSeg+='<div style="width:'+(c/arr.length*100)+'%;background:var(--'+st+')"></div>';});
+  var statNote=["ok","cond","exp","pend"].map(function(st){var c=arr.filter(function(n){return n.status===st}).length;return STATUS[st].t.replace(" · 未触发","")+" "+c}).join(" · ");
+  var detailSubs=cfg.subs.filter(function(s){return s[0]!=="overview"&&s[0]!=="nodes"&&s[0]!=="obligations"});
+  var overviewHtml=timelineHtml(law)+'<div class="warnline'+(law==="IAA"?" prop":"")+'">'+cfg.warn+'</div>'
+   +'<div class="grid-2"><div class="panel"><h3 class="col-h">接下来到期</h3>'+(fut.length?nodeListRows(fut.slice(0,6),false):'<div class="empty">无未来固定日期节点</div>')
+   +'<h3 class="col-h" style="margin-top:18px">最近已过</h3>'+(past.length?nodeListRows(past.slice(0,3),false):'<div class="empty">无</div>')+'</div>'
+   +'<div><div class="panel" style="margin-bottom:14px"><h3 class="col-h">待触发 / 无固定日期（'+und.length+'）</h3>'+(und.length?miniRows(und.map(function(n){return n.id})):'<div class="empty">无</div>')+'</div>'
+   +'<div class="panel"><h3 class="col-h">本法构成</h3><div class="dist-bar" style="margin-bottom:6px">'+statSeg+'</div><div class="dist-note" style="margin-bottom:12px">'+statNote+'</div>'+typeHtml+'</div></div></div>';
+  var nodesHtml='<div class="panel">'
+   +'<div class="tools"><input type="search" data-f="q" placeholder="搜索事项、条款或法域，如：护照 / Art.7" aria-label="搜索本法节点" />'
+   +'<select data-f="status" aria-label="按核查状态筛选"><option value="all">全部核查状态</option><option value="ok">已确认</option><option value="cond">条件性</option><option value="exp">预计 / 拟议</option><option value="pend">待核查</option></select>'
+   +'<select data-f="type" aria-label="按节点类型筛选"><option value="all">全部类型</option><option>开始适用</option><option>生效与公布</option><option>目标</option><option>二级立法</option><option>成员国执行</option><option>立法程序</option><option>程序时限</option></select></div>'
+   +'<div class="tools-meta" data-role="meta"></div><div data-role="list"></div><div class="empty" data-role="empty" hidden>没有符合当前筛选的节点。</div></div>';
+  var panelsHtml="";
+  cfg.subs.forEach(function(s){
+    var key=s[0];
+    if(key==="overview")panelsHtml+='<div class="subpanel active" data-panel="overview">'+overviewHtml+'</div>';
+    else if(key==="nodes")panelsHtml+='<div class="subpanel" data-panel="nodes">'+nodesHtml+'</div>';
+    else if(key==="obligations")panelsHtml+=obligPanelHtml(law,s[1]);
+    else if(key==="feed")panelsHtml+='<div class="subpanel" data-panel="feed">'+feedPanelHtml(law)+'</div>';
+    else if(key==="focus")panelsHtml+='<div class="subpanel" data-panel="focus">'+focusPanelHtml(law)+'</div>';
+    else{var dk=detailSubs.indexOf(s)===0?"detailA":"detailB";
+      panelsHtml+='<div class="subpanel" data-panel="'+key+'"><div class="panel"><h3>'+s[1]+'</h3><p class="sub">本分看板的相关节点与结构说明。</p>'+(dk==="detailA"?cfg.detailA:cfg.detailB)+'<h3 class="col-h" style="margin-top:18px">相关节点</h3><div data-role="'+dk+'"></div></div></div>';}
+  });
+  host.innerHTML=
+   '<div class="law-head '+law+'"><div class="lh-top"><span class="code" style="color:var(--'+law.toLowerCase()+')">'+law+'</span><div><h1>'+LAWNAME[law]+'</h1><div class="en">'+cfg.en+'</div></div><span class="st">'+cfg.tag+'</span></div>'
+   +'<dl class="fact-strip" style="margin-bottom:0">'+facts+'</dl></div>'
+   +'<div class="subnav" role="group" aria-label="'+law+' 看板切换">'+subBtns+'</div>'
+   +panelsHtml;
+  /* wire subnav */
+  $$(".subnav button",host).forEach(function(b){b.addEventListener("click",function(){showSub(law,b.getAttribute("data-sub"))})});
+  /* wire filters */
+  var q=$('[data-f="q"]',host),st=$('[data-f="status"]',host),ty=$('[data-f="type"]',host);
+  q.value=LF[law].q;st.value=LF[law].status;ty.value=LF[law].type;
+  q.addEventListener("input",function(){LF[law].q=q.value;renderLawNodes(law)});
+  st.addEventListener("change",function(){LF[law].status=st.value;renderLawNodes(law)});
+  ty.addEventListener("change",function(){LF[law].type=ty.value;renderLawNodes(law)});
+  /* detail lists */
+  var dA=$('[data-role="detailA"]',host),dB=$('[data-role="detailB"]',host);
+  if(dA&&detailSubs[0])dA.innerHTML=miniRows(subNodeIds(law,detailSubs[0][0]));
+  if(dB&&detailSubs[1])dB.innerHTML=miniRows(subNodeIds(law,detailSubs[1][0]));
+  var fn=$('[data-role="focusNodes"]',host);
+  if(fn){var FOCUSNODES={BATT:["b10","b11"],NZIA:["n03","n14","n08","n06"],IAA:["a04","a06","a07","a10"]};fn.innerHTML=miniRows(FOCUSNODES[law]);}
+  bindNodes(host);
+  renderLawNodes(law);
+}
+function renderLawNodes(law){
+  var host=$("#view-"+law);if(!host)return;
+  var f=LF[law];
+  var tySel=$('[data-f="type"]',host);if(tySel&&tySel.value!==f.type)tySel.value=f.type;
+  var rows=lawNodes(law).filter(function(n){
+    if(f.status!=="all"&&n.status!==f.status)return false;
+    if(f.type!=="all"&&n.type!==f.type)return false;
+    if(f.q){var hay=(n.title+" "+n.article+" "+n.jur+" "+n.desc).toLowerCase();if(hay.indexOf(f.q.toLowerCase())<0)return false;}
+    return true;
+  });
+  var listHost=$('[data-role="list"]',host);listHost.innerHTML="";
+  var byYear={};
+  rows.forEach(function(n){var k=n.date?n.date.slice(0,4):"und";(byYear[k]=byYear[k]||[]).push(n);});
+  var years=Object.keys(byYear).filter(function(k){return k!=="und"}).sort();
+  if(byYear.und)years.push("und");
+  years.forEach(function(y){
+    var list=byYear[y].slice().sort(function(a,b){if(a.date&&b.date)return a.date<b.date?-1:1;if(a.date)return -1;if(b.date)return 1;return 0;});
+    var blk=document.createElement("div");blk.className="year-block";
+    var head=y==="und"?'<div class="yr und">无固定<br>日期</div>':'<div class="yr">'+y+'<small>'+list.length+' 个节点</small></div>';
+    blk.innerHTML=head+'<div>'+nodeListRows(list,false)+'</div>';
+    listHost.appendChild(blk);
+  });
+  bindNodes(listHost);
+  $('[data-role="meta"]',host).textContent="共 "+rows.length+" 个节点（本法全部 "+lawNodes(law).length+" 个）";
+  $('[data-role="empty"]',host).hidden=rows.length>0;
+}
+
+/* ================= STATES / CHECKLIST ================= */
+function renderStates(){
+  var tb=$("#stateBody");tb.innerHTML="";
+  STATES.forEach(function(s){
+    var tr=document.createElement("tr");
+    tr.innerHTML='<td><span class="cn">'+s.name+'<small>'+s.en+'</small></span></td>'
+      +'<td><ul>'+s.facts.map(function(f){return "<li>"+f+"</li>"}).join("")+'</ul></td>'
+      +'<td><span class="tag pend">待核查</span><ul style="margin-top:7px">'+s.pending.map(function(p){return "<li>"+esc(p)+"</li>"}).join("")+'</ul></td>';
+    tb.appendChild(tr);
+  });
+  $("#checklist").innerHTML=CHECKLIST.map(function(c){return "<li><b>"+c[0]+"</b> "+esc(c[1])+"</li>"}).join("");
+}
+
+/* ================= MODAL ================= */
+function openModal(id){
+  var n=byId(id);if(!n)return;
+  var nb=neighbors(n);
+  function navBtn(node,lab){
+    if(!node)return '<button type="button" disabled><span style="color:var(--muted)">'+lab+'</span><b>—</b></button>';
+    return '<button type="button" data-nav="'+node.id+'"><span style="color:var(--muted)">'+lab+" · "+fmtDate(node.date)+'</span><b>'+esc(node.title)+'</b></button>';
+  }
+  $("#modalBody").innerHTML='<div>'+lawTag(n.law)+' '+statusTag(n.status)+' <span class="tag plain">'+esc(n.type)+'</span></div>'
+   +"<h3>"+esc(n.title)+"</h3>"
+   +'<div class="ddate">'+(n.date?fmtDate(n.date):"无固定日")+"</div>"
+   +(n.dateNote?'<div class="dnote">'+esc(n.dateNote)+"</div>":"")
+   +"<dl><dt>条款依据</dt><dd>"+esc(n.article)+"</dd>"
+   +"<dt>法域</dt><dd>"+esc(n.jur)+"</dd>"
+   +"<dt>核查状态</dt><dd>"+STATUS[n.status].t+"</dd>"
+   +"<dt>相对基准日</dt><dd>"+esc(relToCutoff(n))+"（基准日 2026-11-30）</dd>"
+   +"<dt>工作台分段</dt><dd>"+esc(stageOf(n))+"</dd></dl>"
+   +'<div class="desc">'+esc(n.desc)+"</div>"
+   +'<div class="src"><div style="font-size:12px;color:var(--muted);margin-bottom:3px">来源（官方）</div><a href="'+n.source+'" target="_blank" rel="noopener">'+esc(n.sourceName)+' ↗</a><br><a href="'+n.source+'" target="_blank" rel="noopener" style="color:var(--muted)">'+esc(n.source)+"</a></div>"
+   +'<div class="nav2">'+navBtn(nb.prev,"同法上一节点")+navBtn(nb.next,"同法下一节点")+'</div>';
+  $$("#modalBody [data-nav]").forEach(function(b){b.addEventListener("click",function(){openModal(b.getAttribute("data-nav"))})});
+  $("#modal").classList.add("open");$("#overlay").classList.add("open");
+  $(".modal-card").scrollTop=0;
+}
+function closeModal(){$("#modal").classList.remove("open");var lm=$("#libModal");if(lm)lm.classList.remove("open");$("#overlay").classList.remove("open")}
+$("#modalClose").addEventListener("click",closeModal);
+$("#libModalClose").addEventListener("click",closeLib);
+$("#overlay").addEventListener("click",closeModal);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
+
+/* ================= EXPORT ================= */
+function download(name,content,type){
+  var blob=new Blob([content],{type:type});var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(url);a.remove()},300);
+}
+function exportRows(){
+  return NODES.map(function(n){return {id:n.id,law:n.law,title:n.title,date:n.date||"",date_note:n.dateNote||"",article:n.article,type:n.type,jurisdiction:n.jur,status:STATUS[n.status].t,phase:n.phase,stage:stageOf(n),relative_to_cutoff:relToCutoff(n),description:n.desc,source:n.source,cutoff:"2026-11-30"}});
+}
+$("#btnCsv").addEventListener("click",function(){
+  var rows=exportRows();var keys=Object.keys(rows[0]);
+  function cell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+  var csv="\ufeff"+keys.join(",")+"\n"+rows.map(function(r){return keys.map(function(k){return cell(r[k])}).join(",")}).join("\n");
+  download("eu-law-nodes-2026-11-30.csv",csv,"text/csv;charset=utf-8");
+});
+$("#btnJson").addEventListener("click",function(){
+  download("eu-law-nodes-2026-11-30.json",JSON.stringify({cutoff:"2026-11-30",generated_from:"新能源法规动态追踪",nodes:exportRows()},null,2),"application/json");
+});
+$("#btnHtml").addEventListener("click",function(){
+  closeModal();
+  var html="<!doctype html>\n"+document.documentElement.outerHTML;
+  download("新能源法规动态追踪-单文件版.html",html,"text/html;charset=utf-8");
+});
+
+/* ================= LIBRARY / DOCK WIRING ================= */
+$("#libQ").addEventListener("input",function(){LIBF.q=this.value;renderLibrary()});
+$("#libLevel").addEventListener("change",function(){LIBF.level=this.value;renderLibrary()});
+$("#libScope").addEventListener("change",function(){LIBF.scope=this.value;renderLibrary()});
+$("#libKind").addEventListener("change",function(){LIBF.kind=this.value;renderLibrary()});
+$("#dockLib").addEventListener("click",function(){
+  showView("overview");
+  setTimeout(function(){var s=$("#libSection");if(s)s.scrollIntoView({behavior:"smooth",block:"start"})},60);
+});
+
+/* ================= INIT ================= */
+renderOverview();
+LAWS.forEach(buildLawView);
+renderStates();
+renderLibrary();
+var dlc=$("#dockLibCount");if(dlc)dlc.textContent=LIBRARY.length+" 条";
+renderHomeFeed();
+</script>
+</body>
+</html>
